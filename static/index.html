@@ -259,6 +259,27 @@ tr.opt-r td:first-child{box-shadow:inset 3px 0 0 var(--ac)}
 .auth-hint{margin-top:16px;padding:10px 12px;border-radius:9px;background:var(--sf2);border:1px solid var(--ln);font-size:11.5px;color:var(--ink2);display:flex;align-items:center;justify-content:space-between;gap:8px}
 .lang-sel{padding:5px 8px;font-size:11.5px;font-weight:600;border-radius:8px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);cursor:pointer}
 .app.locked{display:none}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--sf2);border:1px solid var(--ln);border-radius:10px;padding:3px;margin-bottom:16px}
+.auth-tab{font:700 12px/1.2 inherit;padding:8px 10px;border:0;border-radius:7px;background:0;color:var(--ink2);cursor:pointer;transition:.14s}
+.auth-tab.act{background:var(--sf);color:var(--ac);box-shadow:0 1px 4px rgba(0,0,0,.22)}
+.auth-ok{display:none;background:var(--em-s);color:var(--em);border:1px solid rgba(52,211,153,.35);border-radius:8px;padding:8px 11px;font-size:12px;font-weight:600;margin-bottom:12px}
+.auth-ok.sh{display:block}
+.af input[type=email]{font:inherit;font-size:13.5px;padding:10px 12px;border-radius:9px;border:1px solid var(--ln2);background:var(--sf2);color:var(--ink);outline:0;width:100%}
+button.b.dng{background:var(--bad-s);border-color:rgba(251,113,133,.32);color:var(--bad)}
+button.b.dng:hover:not(:disabled){background:rgba(251,113,133,.22)}
+.mdl-bg{position:fixed;inset:0;background:rgba(2,8,7,.68);backdrop-filter:blur(4px);z-index:90;display:none;align-items:center;justify-content:center;padding:16px}
+.mdl-bg.op{display:flex}
+.mdl{width:min(540px,100%);max-height:92vh;background:var(--sf);border:1px solid var(--ln2);border-radius:16px;box-shadow:var(--sh-lg);display:flex;flex-direction:column;overflow:hidden;animation:fi .18s ease}
+.mdl-h{padding:16px 20px;border-bottom:1px solid var(--ln);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mdl-b{padding:18px 20px;overflow-y:auto}
+.mdl-f{padding:13px 20px;border-top:1px solid var(--ln);background:var(--sf2);display:flex;justify-content:flex-end;gap:8px}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg2 .full{grid-column:1/-1}
+.fgrp{display:flex;flex-direction:column;gap:5px}
+.fgrp label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3)}
+.fgrp input,.fgrp select{width:100%;font:inherit;font-size:13px;padding:8px 10px;border-radius:8px;border:1px solid var(--ln2);background:var(--sf2);color:var(--ink);outline:0}
+.fgrp input:focus,.fgrp select:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-s);background:var(--sf)}
+@media(max-width:600px){.fg2{grid-template-columns:1fr}}
 </style></head><body>
 <div class="auth-wrap" id="authWrap" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <div class="auth-card">
@@ -275,27 +296,36 @@ tr.opt-r td:first-child{box-shadow:inset 3px 0 0 var(--ac)}
       </select>
     </div>
     <h1 class="auth-title" id="authTitle" data-i18n="loginTitle">Sign in to NEXSTOCK AI</h1>
-    <p class="auth-sub" data-i18n="loginSub">Protected workspace. Enter your credentials to access inventory forecasts and optimization data.</p>
+    <p class="auth-sub" id="authSub" data-i18n="loginSub">Sign in with your Supabase account to access live inventory, forecasts, and optimization.</p>
+    <div class="auth-tabs" role="tablist">
+      <button type="button" class="auth-tab act" id="tabLogin" role="tab" aria-selected="true" data-i18n="signIn">Sign In</button>
+      <button type="button" class="auth-tab" id="tabReg" role="tab" aria-selected="false" data-i18n="register">Register</button>
+    </div>
     <div class="auth-err" id="authErr" role="alert"></div>
+    <div class="auth-ok" id="authOk" role="status"></div>
     <form id="loginForm" autocomplete="on">
       <div class="af">
-        <label for="lu" data-i18n="username">Username</label>
-        <input id="lu" name="username" type="text" required autocomplete="username" placeholder="admin">
+        <label for="lu" data-i18n="emailLbl">Email</label>
+        <input id="lu" name="email" type="email" required autocomplete="email" placeholder="you@company.com">
       </div>
       <div class="af">
         <label for="lp" data-i18n="password">Password</label>
         <div class="pw-wrap">
-          <input id="lp" name="password" type="password" required autocomplete="current-password" placeholder="••••••••">
+          <input id="lp" name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="••••••••">
           <button type="button" class="pw-eye" id="pwEye" aria-label="Show password">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
       </div>
+      <div class="af" id="confirmWrap" style="display:none">
+        <label for="lp2" data-i18n="confirmPassword">Confirm Password</label>
+        <input id="lp2" name="confirmPassword" type="password" minlength="6" autocomplete="new-password" placeholder="••••••••">
+      </div>
       <button type="submit" class="b pri auth-btn" id="loginSubmit" data-i18n="signIn">Sign In</button>
     </form>
     <div class="auth-hint">
-      <span data-i18n="demoHint">Demo: <b class="num">admin</b> / <b class="num">nexstock2026</b></span>
-      <button type="button" class="b sm gh" id="fillDemo" data-i18n="autofill">Autofill</button>
+      <span data-i18n="sbAuthHint">Secured by <b>Supabase Auth</b> · RLS enabled</span>
+      <span style="font-size:10.5px;color:var(--em);font-weight:700">● Live DB</span>
     </div>
   </div>
 </div>
@@ -308,12 +338,13 @@ tr.opt-r td:first-child{box-shadow:inset 3px 0 0 var(--ac)}
   <div class="sb-sec">Workspace</div>
   <nav class="sb-nav">
     <button class="nav act" data-v="overview" title="Overview"><span class="nav-l"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="sb-txt" data-i18n="navOverview">Overview</span></span></button>
-    <button class="nav" data-v="forecasts" title="Forecast Explorer"><span class="nav-l"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg><span class="sb-txt" data-i18n="navForecasts">Forecasts</span></span><span class="nb">100</span></button>
+    <button class="nav" data-v="products" title="Products"><span class="nav-l"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="3"/></svg><span class="sb-txt" data-i18n="navProducts">Products</span></span><span id="nProd" class="nb">—</span></button>
+    <button class="nav" data-v="forecasts" title="Forecast Explorer"><span class="nav-l"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg><span class="sb-txt" data-i18n="navForecasts">Forecasts</span></span><span id="nFc" class="nb">—</span></button>
     <button class="nav" data-v="orders" title="Order Plan"><span class="nav-l"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg><span class="sb-txt" data-i18n="navOrders">Order Plan</span></span><span id="nUrg" class="nb urg">—</span></button>
     <button class="nav" data-v="scenarios" title="Scenarios"><span class="nav-l"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span class="sb-txt" data-i18n="navScenarios">Scenarios</span></span><span id="nSc" class="nb">0</span></button>
     <button class="nav" data-v="model" title="Model & Backtest"><span class="nav-l"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg><span class="sb-txt" data-i18n="navModel">Model &amp; Backtest</span></span></button>
   </nav>
-  <div class="sb-f"><strong><span style="width:6px;height:6px;border-radius:50%;background:#34d399;display:inline-block"></span><span id="sbUser">IGNITE 2026 · PS3</span></strong>Poisson Gradient Boosting<br>OR-Tools SCIP MILP Engine<br>Synthetic dataset · 100 SKUs</div>
+  <div class="sb-f"><strong><span style="width:6px;height:6px;border-radius:50%;background:#34d399;display:inline-block"></span><span id="sbUser" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Supabase Auth</span></strong>Supabase Postgres · RLS<br>Poisson Gradient Boosting<br>OR-Tools SCIP MILP Engine</div>
 </aside>
 
 <div class="main" id="main">
@@ -441,6 +472,33 @@ tr.opt-r td:first-child{box-shadow:inset 3px 0 0 var(--ac)}
       </div>
     </section>
 
+    <!-- VIEW: PRODUCTS (SUPABASE CRUD) -->
+    <section class="view" id="v-products">
+      <div class="kg" style="margin-bottom:14px">
+        <div class="kpi"><div class="kt"><span class="kl">Total Products</span></div><div class="kvv num" id="pkCnt">—</div><div class="km">Synced from Supabase DB</div></div>
+        <div class="kpi k2"><div class="kt"><span class="kl">Total Stock Units</span></div><div class="kvv num" id="pkUnits">—</div><div class="km">Live quantity on hand</div></div>
+        <div class="kpi k3"><div class="kt"><span class="kl">Inventory Value</span></div><div class="kvv num" id="pkVal">—</div><div class="km" id="pkCostM">At selling price</div></div>
+        <div class="kpi k4"><div class="kt"><span class="kl">Low / Out of Stock</span></div><div class="kvv num" id="pkLow">—</div><div class="km" id="pkLowM">Below 50 units</div></div>
+      </div>
+      <div class="card">
+        <div class="ch">
+          <div><h2 class="ctit">Product Management <span class="cat" style="color:var(--ac);background:var(--ac-s)">Supabase Live</span></h2><p class="csub" id="pmCnt">Add, edit, or delete inventory products directly in PostgreSQL.</p></div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap">
+            <button class="b sm" id="pmRef">↻ Refresh</button>
+            <button class="b sm pri" id="pmAdd" data-i18n="addProduct">+ Add Product</button>
+          </div>
+        </div>
+        <div id="pmErr" class="err" role="alert"></div>
+        <div class="tbar">
+          <div class="fr">
+            <select id="pmCat"><option value="">All categories</option></select>
+            <input id="pmQ" type="search" placeholder="Search SKU, name, supplier…">
+          </div>
+        </div>
+        <div class="tw ts" id="pmTbl"><div class="emp">Loading products from Supabase…</div></div>
+      </div>
+    </section>
+
     <!-- VIEW: FORECASTS -->
     <section class="view" id="v-forecasts">
       <div class="gfc">
@@ -517,7 +575,7 @@ tr.opt-r td:first-child{box-shadow:inset 3px 0 0 var(--ac)}
           <div class="kvb"><div class="k">Forecasting Model</div><div class="v" style="font-size:12.5px;font-weight:600;color:var(--ink2)">HistGradientBoostingRegressor (Poisson loss, 200 trees, lr 0.06) on product ID, weekday, seasonality, trend, promo, shifted lag-7 &amp; lag-28.</div></div>
           <div class="kvb"><div class="k">Safety Stock</div><div class="v" style="font-size:12.5px;font-weight:600;color:var(--ink2)">SS = z(service level) × holdout residual std × √(lead time + 7-day review).</div></div>
           <div class="kvb"><div class="k">MILP Optimizer</div><div class="v" style="font-size:12.5px;font-weight:600;color:var(--ink2)">Google OR-Tools SCIP integer program maximizing margin covered (safety weighted 0.3×) within budget &amp; free warehouse volume.</div></div>
-          <div class="kvb"><div class="k">Scope &amp; Next Steps</div><div class="v" style="font-size:12.5px;font-weight:600;color:var(--ink2)">Synthetic data, 1 supplier/SKU, no open POs/expiry/holding cost. Next: CSV upload, real retail data (M5), PostgreSQL.</div></div>
+          <div class="kvb"><div class="k">Scope &amp; Architecture</div><div class="v" style="font-size:12.5px;font-weight:600;color:var(--ink2)">Products, quantities, prices &amp; scenarios live in <b>Supabase PostgreSQL</b> with RLS. Demand model uses 730-day Poisson training corpus (fallback: category mean for new SKUs). Next: upload real POS history into <code>daily_sales</code>.</div></div>
         </div>
       </div>
     </section>
@@ -537,6 +595,38 @@ tr.opt-r td:first-child{box-shadow:inset 3px 0 0 var(--ac)}
 </aside>
 <div class="toast" id="tst" role="status"></div>
 
+<!-- Add / Edit Product Modal -->
+<div class="mdl-bg" id="pMdlBg" role="dialog" aria-modal="true" aria-labelledby="pMdlTitle">
+  <div class="mdl">
+    <div class="mdl-h">
+      <h2 style="margin:0;font-size:16px" id="pMdlTitle">Add Product</h2>
+      <button type="button" class="b ic gh" id="pMdlX" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <form id="pForm">
+      <div class="mdl-b">
+        <div class="err" id="pFormErr" role="alert"></div>
+        <input type="hidden" id="pfId">
+        <div class="fg2">
+          <div class="fgrp full"><label for="pfName">Product Name *</label><input id="pfName" type="text" required maxlength="160" placeholder="e.g. Basmati Rice 5kg"></div>
+          <div class="fgrp"><label for="pfSku">SKU Code *</label><input id="pfSku" type="text" required maxlength="80" placeholder="e.g. NS-101"></div>
+          <div class="fgrp"><label for="pfCat">Category *</label><input id="pfCat" type="text" required maxlength="80" list="catList" placeholder="Grocery"><datalist id="catList"><option value="Grocery"><option value="Dairy"><option value="Beverage"><option value="Household"><option value="Snacks"></datalist></div>
+          <div class="fgrp"><label for="pfSup">Supplier *</label><input id="pfSup" type="text" required maxlength="120" list="supList" placeholder="Andhra Traders"><datalist id="supList"><option value="Andhra Traders"><option value="Coastal Supply"><option value="Deccan Wholesale"></datalist></div>
+          <div class="fgrp"><label for="pfLead">Lead Time (Days) *</label><input id="pfLead" type="number" required min="1" max="90" step="1" value="7"></div>
+          <div class="fgrp"><label for="pfQty">Stock Quantity *</label><input id="pfQty" type="number" required min="0" max="1000000" step="1" value="0"></div>
+          <div class="fgrp"><label for="pfPrice">Selling Price (₹) *</label><input id="pfPrice" type="number" required min="0" step="0.01" value="100"></div>
+          <div class="fgrp"><label for="pfCost">Unit Cost (₹) *</label><input id="pfCost" type="number" required min="0" step="0.01" value="75"></div>
+          <div class="fgrp"><label for="pfMargin">Unit Margin (₹)</label><input id="pfMargin" type="number" step="0.01" value="25"></div>
+          <div class="fgrp full"><label for="pfVol">Volume / Unit *</label><input id="pfVol" type="number" required min="0.01" max="1000" step="0.01" value="1.0"></div>
+        </div>
+      </div>
+      <div class="mdl-f">
+        <button type="button" class="b" id="pMdlCancel">Cancel</button>
+        <button type="submit" class="b pri" id="pFormSave">Save Product</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
 const $=id=>document.getElementById(id),ids=['budget','capacity','service','lead_change','demand_change'];
 const money=v=>'₹'+Math.round(v).toLocaleString('en-IN');
@@ -544,10 +634,9 @@ const mS=v=>{const a=Math.abs(v),s=v<0?'−':'';return a>=1e5?s+'₹'+(a/1e5).to
 const fN=v=>Math.round(v).toLocaleString('en-IN');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PR={default:{budget:500000,capacity:91000,service:95,lead_change:0,demand_change:0},tight:{budget:200000,capacity:91000,service:90,lead_change:0,demand_change:0},peak:{budget:750000,capacity:110000,service:97,lead_change:0,demand_change:30},delay:{budget:600000,capacity:95000,service:95,lead_change:4,demand_change:0},high:{budget:900000,capacity:120000,service:99,lead_change:0,demand_change:0}};
-const VM={overview:['OVERVIEW','Executive Overview'],forecasts:['FORECASTS','Forecast Explorer'],orders:['ORDER PLAN','Replenishment Order Plan'],scenarios:['SCENARIOS','What-If Scenario Studio'],model:['MODEL','Model & Backtest']};
+const VM={overview:['OVERVIEW','Executive Overview'],products:['PRODUCTS','Product Management'],forecasts:['FORECASTS','Forecast Explorer'],orders:['ORDER PLAN','Replenishment Order Plan'],scenarios:['SCENARIOS','What-If Scenario Studio'],model:['MODEL','Model & Backtest']};
 const RC={Stockout:'var(--bad)',Reorder:'var(--wrn)',Overstock:'var(--inf)',Healthy:'var(--em)'};
-let D=null,tm=null,seq=0,vAct='overview',selI=null,drwI=null,showPo=true,rFil='',sKey='cost',sDir=-1,saved=[],tT=null,prevK={spend:0,fill:0,save:0};
-try{saved=JSON.parse(localStorage.getItem('nexstock-sc')||'[]')}catch{saved=[]}
+let D=null,PRODS=[],pmLoading=false,pmError='',tm=null,seq=0,vAct='overview',selI=null,drwI=null,showPo=true,rFil='',sKey='cost',sDir=-1,saved=[],tT=null,prevK={spend:0,fill:0,save:0},authMode='login';
 function toast(m){const e=$('tst');e.textContent=m;e.classList.add('sh');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('sh'),2200)}
 function animNum(el,from,to,fmt,ms=360){const t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 
@@ -561,7 +650,7 @@ $('thBtn').onclick=()=>{const n=document.documentElement.getAttribute('data-them
 // Sidebar collapse & navigation
 $('colBtn').onclick=()=>{$('sb').classList.toggle('col');$('main').classList.toggle('col')};
 $('mobBtn').onclick=()=>$('sb').classList.toggle('op');
-function setV(v){vAct=v;document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('act',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('act',s.id==='v-'+v));$('pCr').textContent=VM[v][0];$('pT').textContent=VM[v][1];$('sb').classList.remove('op');if(D){if(v==='forecasts')rFc();if(v==='scenarios')rSc();if(v==='model')rMod();if(v==='orders')rOrd()}}
+function setV(v){vAct=v;document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('act',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('act',s.id==='v-'+v));$('pCr').textContent=VM[v][0];$('pT').textContent=VM[v][1];$('sb').classList.remove('op');if(v==='products')rPm();if(D){if(v==='forecasts')rFc();if(v==='scenarios')rSc();if(v==='model')rMod();if(v==='orders')rOrd()}}
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>setV(b.dataset.v));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>setV(b.dataset.go));
 
@@ -584,10 +673,13 @@ async function run(){
     if(n!==seq)return;
     if(!r.ok){setSt('err',tr('errLbl'));showE('API HTTP '+r.status);return}
     D=await r.json();D.input=body;
-    D.rows.forEach((x,i)=>{x._i=i;x.cat=String(x.name).split(' ')[0];x.cov=covD(x.stock,x.forecast);x.covP=covD(x.stock+x.order,x.forecast)});
-    $('savBtn').disabled=false;$('expBtn').disabled=false;setSt('',tr('ready'));
+    D.rows.forEach((x,i)=>{x._i=i;x.cat=x.category||String(x.name).split(' ')[0]||'General';x.cov=covD(x.stock,x.forecast);x.covP=covD(x.stock+x.order,x.forecast)});
+    $('savBtn').disabled=false;$('expBtn').disabled=D.rows.length===0;setSt('',tr('ready'));
+    $('nFc').textContent=D.rows.length;
+    $('nProd').textContent=PRODS.length||D.rows.length;
     popDD();
-    if(selI===null){const t=[...D.rows].sort((a,b)=>(a.risk==='Stockout'?0:1)-(b.risk==='Stockout'?0:1)||b.cost-a.cost)[0];selI=t?t._i:0}
+    if(D.rows.length&&(selI===null||selI>=D.rows.length)){const t=[...D.rows].sort((a,b)=>(a.risk==='Stockout'?0:1)-(b.risk==='Stockout'?0:1)||b.cost-a.cost)[0];selI=t?t._i:0}
+    if(!D.rows.length)selI=null;
     renderAll();
   }catch(e){if(n!==seq)return;setSt('err',tr('offline'));showE(tr('offlineErr'))}
 }
@@ -641,10 +733,11 @@ function rOvComp(){
 }
 
 function rSpot(){
-  const x=D.rows[selI]||D.rows[0];if(!x)return;
+  const x=selI!==null?D.rows[selI]:D.rows[0];
+  if(!x){$('spTit').textContent='No products in database';$('spSub').textContent='Add products in the Products tab to see forecasts.';$('spBdg').innerHTML='';$('spStats').innerHTML='';$('spSvg').innerHTML='<div class="emp">No products found in Supabase. <button class="b sm pri" onclick="setV(\'products\');openPM()">+ Add Product</button></div>';return}
   const s28=x.forecast.reduce((a,b)=>a+b,0),pk=Math.max(...x.forecast);
   $('spTit').textContent=x.name;
-  $('spSub').textContent=`${x.supplier} · Lead ${x.lead}d · 28d demand ${fN(s28)}u`;
+  $('spSub').textContent=`${x.sku?x.sku+' · ':''}${x.supplier} · Lead ${x.lead}d · 28d demand ${fN(s28)}u${x.forecast_source==='category_avg'?' (cat. avg)':''}`;
   $('spBdg').innerHTML=`<span class="bdg ${x.risk}">${x.risk}</span>`;
   $('spSel').value=String(x._i);
   $('spStats').innerHTML=`<div class="ssb"><div class="k">Stock</div><div class="v num">${fN(x.stock)}</div></div><div class="ssb"><div class="k">Order</div><div class="v num" style="color:var(--ac)">${fN(x.order)}</div></div><div class="ssb"><div class="k">Cost</div><div class="v num">${mS(x.cost)}</div></div><div class="ssb"><div class="k">Peak / Avg</div><div class="v num">${pk.toFixed(0)}/${(s28/28).toFixed(0)}</div></div>`;
@@ -708,26 +801,184 @@ $('skuL').onclick=e=>{const b=e.target.closest('[data-si]');if(b){selI=+b.datase
 $('fcQ').oninput=()=>D&&rSkuL();
 $('fcTog').onclick=()=>{showPo=!showPo;$('fcTog').textContent=showPo?'Hide Post-Order':'Show Post-Order';$('lgPo').style.display=showPo?'inline-flex':'none';if(D)rFc()};
 function rFc(){
-  if(!D)return;rSkuL();const x=D.rows[selI]||D.rows[0];if(!x)return;const s28=x.forecast.reduce((a,b)=>a+b,0);
-  $('fcT').textContent=x.name;$('fcS').textContent=`${x.cat} · ${x.supplier} · Lead ${x.lead}d · 28d demand ${fN(s28)}u`;$('fcB').innerHTML=`<span class="bdg ${x.risk}">${x.risk}</span>`;
+  if(!D)return;rSkuL();const x=selI!==null?D.rows[selI]:D.rows[0];
+  if(!x){$('fcT').textContent='No products yet';$('fcS').textContent='Add products in Supabase to explore 28-day demand forecasts.';$('fcB').innerHTML='';$('fcSt').innerHTML='';$('fcSvg').innerHTML='<div class="emp">No products found in Supabase.</div>';return}
+  const s28=x.forecast.reduce((a,b)=>a+b,0);
+  $('fcT').textContent=x.name;$('fcS').textContent=`${x.sku?x.sku+' · ':''}${x.cat} · ${x.supplier} · Lead ${x.lead}d · 28d demand ${fN(s28)}u${x.forecast_source==='category_avg'?' · category average forecast':''}`;$('fcB').innerHTML=`<span class="bdg ${x.risk}">${x.risk}</span>`;
   $('fcSt').innerHTML=`<div class="ssb"><div class="k">Stock on Hand</div><div class="v num">${fN(x.stock)}</div><div class="s">Covers ${x.cov>=28?'28+d':'~'+x.cov+'d'}</div></div><div class="ssb"><div class="k">Order Qty</div><div class="v num" style="color:var(--ac)">${fN(x.order)}</div><div class="s">Post: ${x.covP>=28?'28+d':'~'+x.covP+'d'}</div></div><div class="ssb"><div class="k">Order Cost</div><div class="v num">${money(x.cost)}</div><div class="s">Need ${fN(x.need)}u</div></div><div class="ssb"><div class="k">ROP / Safety</div><div class="v num">${fN(x.reorder_point)}</div><div class="s">Safety ${fN(x.safety)} · ${(s28/28).toFixed(1)}/d</div></div>`;
   $('fcSvg').innerHTML=fSvg(x,{post:showPo,w:670,h:265});
 }
 $('fcSvg').addEventListener('mousemove',e=>{const b=e.target.closest('.fb'),t=$('fcTip');if(!b){t.style.opacity=0;return}const rc=$('fcW').getBoundingClientRect();t.innerHTML=`D${b.dataset.d}: <b>${b.dataset.v}</b> demand · Stock ${b.dataset.c}${showPo?' → '+b.dataset.p:''}`;t.style.left=Math.min(rc.width-90,Math.max(90,e.clientX-rc.left))+'px';t.style.top=(e.clientY-rc.top)+'px';t.style.opacity=1});
 $('fcSvg').addEventListener('mouseleave',()=>$('fcTip').style.opacity=0);
 
-function pSc(){try{localStorage.setItem('nexstock-sc',JSON.stringify(saved))}catch{}$('nSc').textContent=saved.length}
+// ---- Supabase Scenarios CRUD ----
+async function loadScenarios(){
+  try{
+    const r=await apiFetch('/api/scenarios');
+    if(r.status===401){lockUI();return}
+    if(!r.ok)return;
+    const j=await r.json();
+    saved=(j.scenarios||[]).map(s=>({
+      id:s.id,
+      name:s.name,
+      i:{budget:Number(s.budget),capacity:Number(s.capacity),service:Number(s.service_level),lead_change:Number(s.lead_change),demand_change:Number(s.demand_change)},
+      o:{fill_rate:Number(s.fill_rate||0),spend:Number(s.spend||0),lost_profit:Number(s.lost_profit_avoided||0)}
+    }));
+    rSc();
+  }catch{}
+}
 function rSc(){
   $('nSc').textContent=saved.length;
-  if(!saved.length){$('scBox').innerHTML='<div class="emp">No scenarios saved yet. Adjust constraints and click <b>Save Scenario</b>.</div>';$('scChCard').style.display='none';return}
+  if(!saved.length){$('scBox').innerHTML='<div class="emp">No scenarios saved in Supabase yet. Adjust constraints and click <b>Save Scenario</b>.</div>';$('scChCard').style.display='none';return}
   const bf=Math.max(...saved.map(s=>s.o.fill_rate));
-  $('scBox').innerHTML=`<div class="scg">${saved.map((s,i)=>`<div class="scc ${s.o.fill_rate===bf?'best':''}"><div style="display:flex;justify-content:space-between;align-items:center"><b>Scenario ${i+1} ${s.o.fill_rate===bf?'<span class="dl pos">Best Fill</span>':''}</b><button class="b sm gh" data-rm="${i}">✕</button></div><div class="kvg num" style="font-size:12px"><div><span style="color:var(--ink3)">Budget</span><br><b>${mS(s.i.budget)}</b></div><div><span style="color:var(--ink3)">Capacity</span><br><b>${fN(s.i.capacity)}</b></div><div><span style="color:var(--ink3)">Svc / Ld / Dem</span><br><b>${s.i.service}% · ${s.i.lead_change>=0?'+':''}${s.i.lead_change}d · ${s.i.demand_change>=0?'+':''}${s.i.demand_change}%</b></div><div><span style="color:var(--ink3)">Spend</span><br><b>${mS(s.o.spend)}</b></div><div><span style="color:var(--ink3)">Fill Rate</span><br><b style="color:var(--ac)">${s.o.fill_rate.toFixed(2)}%</b></div><div><span style="color:var(--ink3)">Lost Profit</span><br><b>${money(s.o.lost_profit)}</b></div></div><button class="b sm" data-ld="${i}">Load into simulator</button></div>`).join('')}</div>`;
+  $('scBox').innerHTML=`<div class="scg">${saved.map((s,i)=>`<div class="scc ${s.o.fill_rate===bf?'best':''}"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(s.name||'Scenario '+(i+1))} ${s.o.fill_rate===bf?'<span class="dl pos">Best Fill</span>':''}</b><button class="b sm gh" data-rm="${i}">✕</button></div><div class="kvg num" style="font-size:12px"><div><span style="color:var(--ink3)">Budget</span><br><b>${mS(s.i.budget)}</b></div><div><span style="color:var(--ink3)">Capacity</span><br><b>${fN(s.i.capacity)}</b></div><div><span style="color:var(--ink3)">Svc / Ld / Dem</span><br><b>${s.i.service}% · ${s.i.lead_change>=0?'+':''}${s.i.lead_change}d · ${s.i.demand_change>=0?'+':''}${s.i.demand_change}%</b></div><div><span style="color:var(--ink3)">Spend</span><br><b>${mS(s.o.spend)}</b></div><div><span style="color:var(--ink3)">Fill Rate</span><br><b style="color:var(--ac)">${s.o.fill_rate.toFixed(2)}%</b></div><div><span style="color:var(--ink3)">Lost Profit</span><br><b>${money(s.o.lost_profit)}</b></div></div><button class="b sm" data-ld="${i}">Load into simulator</button></div>`).join('')}</div>`;
   $('scChCard').style.display='block';const mL=Math.max(1,...saved.map(s=>s.o.lost_profit));
-  $('scCh').innerHTML=`<div class="hbl">${saved.map((s,i)=>`<div class="hbi"><div class="hbt"><b>Scenario ${i+1}</b><span class="num">Fill <b>${s.o.fill_rate.toFixed(2)}%</b> · Lost ${mS(s.o.lost_profit)}</span></div><div style="display:flex;gap:8px"><div class="hbtr" style="flex:1"><div class="hbs" style="width:${s.o.fill_rate}%;background:var(--ac)"></div></div><div class="hbtr" style="flex:1"><div class="hbs" style="width:${s.o.lost_profit/mL*100}%;background:var(--bad);opacity:.78"></div></div></div></div>`).join('')}</div><div class="lg"><span><i class="ld" style="background:var(--ac)"></i>Fill Rate (%)</span><span><i class="ld" style="background:var(--bad)"></i>Lost Profit (lower is better)</span></div>`;
+  $('scCh').innerHTML=`<div class="hbl">${saved.map((s,i)=>`<div class="hbi"><div class="hbt"><b>${esc(s.name||'Scenario '+(i+1))}</b><span class="num">Fill <b>${s.o.fill_rate.toFixed(2)}%</b> · Lost ${mS(s.o.lost_profit)}</span></div><div style="display:flex;gap:8px"><div class="hbtr" style="flex:1"><div class="hbs" style="width:${s.o.fill_rate}%;background:var(--ac)"></div></div><div class="hbtr" style="flex:1"><div class="hbs" style="width:${s.o.lost_profit/mL*100}%;background:var(--bad);opacity:.78"></div></div></div></div>`).join('')}</div><div class="lg"><span><i class="ld" style="background:var(--ac)"></i>Fill Rate (%)</span><span><i class="ld" style="background:var(--bad)"></i>Lost Profit (lower is better)</span></div>`;
 }
-$('savBtn').onclick=()=>{if(!D)return;saved.push({i:{...D.input},o:{...D.optimized}});pSc();rSc();toast('Saved Scenario '+saved.length)};
-$('scBox').onclick=e=>{const r=e.target.closest('[data-rm]');if(r){saved.splice(+r.dataset.rm,1);pSc();rSc();return}const l=e.target.closest('[data-ld]');if(l){const p=saved[+l.dataset.ld].i;ids.forEach(i=>$(i).value=p[i]);syncS();toast('Scenario loaded');run()}};
-$('clrSc').onclick=()=>{saved=[];pSc();rSc();toast('Scenarios cleared')};
+$('savBtn').onclick=async()=>{
+  if(!D)return;
+  const name=`Scenario ${saved.length+1}`;
+  try{
+    const r=await apiFetch('/api/scenarios',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,budget:D.input.budget,capacity:D.input.capacity,service_level:D.input.service,lead_change:D.input.lead_change,demand_change:D.input.demand_change,fill_rate:D.optimized.fill_rate,spend:D.optimized.spend,lost_profit_avoided:D.optimized.lost_profit})});
+    if(r.status===401){lockUI();return}
+    if(!r.ok){const j=await r.json().catch(()=>({}));toast(j.detail||'Failed to save scenario');return}
+    toast('Saved to Supabase: '+name);
+    await loadScenarios();
+  }catch{toast('Network error saving scenario')}
+};
+$('scBox').onclick=async e=>{
+  const rm=e.target.closest('[data-rm]');
+  if(rm){
+    const s=saved[+rm.dataset.rm];if(!s)return;
+    try{
+      const r=await apiFetch('/api/scenarios/'+s.id,{method:'DELETE'});
+      if(r.ok){toast('Scenario deleted');await loadScenarios()}
+    }catch{toast('Failed to delete scenario')}
+    return;
+  }
+  const l=e.target.closest('[data-ld]');
+  if(l){const p=saved[+l.dataset.ld].i;ids.forEach(i=>$(i).value=p[i]);syncS();toast('Scenario loaded');run()}
+};
+$('clrSc').onclick=async()=>{
+  if(!saved.length||!confirm('Delete all saved scenarios from Supabase?'))return;
+  await Promise.all(saved.map(s=>apiFetch('/api/scenarios/'+s.id,{method:'DELETE'}).catch(()=>{})));
+  await loadScenarios();toast('Scenarios cleared');
+};
+
+// ---- Supabase Products CRUD ----
+async function loadProducts(){
+  pmLoading=true;pmError='';rPm();
+  try{
+    const r=await apiFetch('/api/products');
+    if(r.status===401){lockUI();return}
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.detail||'HTTP '+r.status)}
+    const j=await r.json();
+    PRODS=j.products||[];
+    $('nProd').textContent=PRODS.length;
+    const cs=[...new Set(PRODS.map(p=>p.category))].sort();
+    const cur=$('pmCat').value;
+    $('pmCat').innerHTML='<option value="">All categories</option>'+cs.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    if(cs.includes(cur))$('pmCat').value=cur;
+    const st=j.stats||{total_skus:PRODS.length,total_units:0,inventory_value:0,inventory_cost:0,low_stock_count:0,out_of_stock_count:0};
+    $('pkCnt').textContent=fN(st.total_skus);
+    $('pkUnits').textContent=fN(st.total_units);
+    $('pkVal').textContent=money(st.inventory_value);
+    $('pkCostM').textContent=`Cost basis: ${money(st.inventory_cost)}`;
+    $('pkLow').textContent=fN(st.low_stock_count+st.out_of_stock_count);
+    $('pkLowM').textContent=`${st.out_of_stock_count} out of stock · ${st.low_stock_count} low (<50)`;
+  }catch(err){
+    pmError=err.message||'Could not load products from Supabase.';
+  }finally{
+    pmLoading=false;rPm();
+  }
+}
+function rPm(){
+  const errEl=$('pmErr');
+  errEl.textContent=pmError;errEl.classList.toggle('sh',!!pmError);
+  if(pmLoading){$('pmTbl').innerHTML='<div class="emp"><div class="sk" style="width:100%;height:34px;margin-bottom:8px"></div><div class="sk" style="width:100%;height:34px"></div></div>';return}
+  const q=($('pmQ').value||'').trim().toLowerCase(),cat=$('pmCat').value;
+  const rows=PRODS.filter(p=>(!cat||p.category===cat)&&(!q||p.name.toLowerCase().includes(q)||p.sku.toLowerCase().includes(q)||p.supplier.toLowerCase().includes(q)||p.category.toLowerCase().includes(q)));
+  $('pmCnt').textContent=`Showing ${rows.length} of ${PRODS.length} products from Supabase public.products.`;
+  if(!PRODS.length){$('pmTbl').innerHTML='<div class="emp">No products in your Supabase database yet. Click <b>+ Add Product</b> to add your first item.</div>';return}
+  if(!rows.length){$('pmTbl').innerHTML='<div class="emp">No products match your search filter.</div>';return}
+  $('pmTbl').innerHTML=`<table><thead><tr><th>SKU</th><th>Product Name</th><th>Category</th><th>Supplier</th><th class="r">Lead</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Cost</th><th class="r">Margin</th><th class="r">Vol</th><th class="r">Inv. Value</th><th class="r">Actions</th></tr></thead><tbody>${rows.map(p=>{
+    const invV=p.quantity*p.price;
+    const qCol=p.quantity===0?'var(--bad)':p.quantity<50?'var(--wrn)':'var(--ink)';
+    return`<tr><td class="num"><b>${esc(p.sku)}</b></td><td><strong>${esc(p.name)}</strong></td><td><span class="cat">${esc(p.category)}</span></td><td>${esc(p.supplier)}</td><td class="r num">${p.lead_days}d</td><td class="r num" style="color:${qCol};font-weight:700">${fN(p.quantity)}</td><td class="r num">${money(p.price)}</td><td class="r num">${money(p.cost)}</td><td class="r num">${money(p.margin)}</td><td class="r num">${p.volume}</td><td class="r num">${money(invV)}</td><td class="r"><button class="b sm" data-ed="${p.id}">Edit</button> <button class="b sm dng" data-dl="${p.id}">Delete</button></td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+function openPM(prod=null){
+  $('pFormErr').classList.remove('sh');
+  $('pfId').value=prod?String(prod.id):'';
+  $('pMdlTitle').textContent=prod?`Edit Product · ${prod.sku}`:'Add Product';
+  $('pFormSave').textContent=prod?'Update Product':'Create Product';
+  $('pfName').value=prod?prod.name:'';
+  $('pfSku').value=prod?prod.sku:'';
+  $('pfCat').value=prod?prod.category:'Grocery';
+  $('pfSup').value=prod?prod.supplier:'Andhra Traders';
+  $('pfLead').value=prod?prod.lead_days:7;
+  $('pfQty').value=prod?prod.quantity:0;
+  $('pfPrice').value=prod?prod.price:100;
+  $('pfCost').value=prod?prod.cost:75;
+  $('pfMargin').value=prod?prod.margin:25;
+  $('pfVol').value=prod?prod.volume:1.0;
+  $('pMdlBg').classList.add('op');
+  $('pfName').focus();
+}
+function closePM(){$('pMdlBg').classList.remove('op')}
+$('pmAdd').onclick=()=>openPM(null);
+$('pmRef').onclick=async()=>{await loadProducts();await run();toast('Synced with Supabase')};
+$('pmQ').oninput=rPm;$('pmCat').onchange=rPm;
+$('pMdlX').onclick=closePM;$('pMdlCancel').onclick=closePM;
+$('pMdlBg').onclick=e=>{if(e.target===$('pMdlBg'))closePM()};
+['pfPrice','pfCost'].forEach(id=>$(id).addEventListener('input',()=>{
+  const pr=Number($('pfPrice').value),co=Number($('pfCost').value);
+  if(!isNaN(pr)&&!isNaN(co))$('pfMargin').value=Math.max(0,pr-co).toFixed(2);
+}));
+$('pForm').onsubmit=async e=>{
+  e.preventDefault();
+  const id=$('pfId').value,err=$('pFormErr'),btn=$('pFormSave');
+  err.classList.remove('sh');btn.disabled=true;btn.textContent='Saving…';
+  const payload={
+    name:$('pfName').value.trim(),
+    sku:$('pfSku').value.trim(),
+    category:$('pfCat').value.trim(),
+    supplier:$('pfSup').value.trim(),
+    lead_days:Number($('pfLead').value),
+    quantity:Number($('pfQty').value),
+    price:Number($('pfPrice').value),
+    cost:Number($('pfCost').value),
+    margin:Number($('pfMargin').value),
+    volume:Number($('pfVol').value)
+  };
+  try{
+    const r=await apiFetch(id?('/api/products/'+id):'/api/products',{method:id?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    if(r.status===401){closePM();lockUI();return}
+    if(!r.ok){const j=await r.json().catch(()=>({}));err.textContent=j.detail||'Failed to save product.';err.classList.add('sh');return}
+    closePM();
+    toast(id?'Product updated in Supabase':'Product added to Supabase');
+    await loadProducts();
+    await run();
+  }catch{err.textContent='Network error saving product.';err.classList.add('sh')}
+  finally{btn.disabled=false;btn.textContent=id?'Update Product':'Create Product'}
+};
+$('pmTbl').onclick=async e=>{
+  const ed=e.target.closest('[data-ed]');
+  if(ed){const p=PRODS.find(x=>x.id===+ed.dataset.ed);if(p)openPM(p);return}
+  const dl=e.target.closest('[data-dl]');
+  if(dl){
+    const p=PRODS.find(x=>x.id===+dl.dataset.dl);if(!p)return;
+    if(!confirm(`Delete "${p.name}" (${p.sku}) from Supabase? This cannot be undone.`))return;
+    try{
+      const r=await apiFetch('/api/products/'+p.id,{method:'DELETE'});
+      if(r.status===401){lockUI();return}
+      if(!r.ok){const j=await r.json().catch(()=>({}));toast(j.detail||'Delete failed');return}
+      toast(`Deleted ${p.sku} from Supabase`);
+      await loadProducts();
+      await run();
+    }catch{toast('Network error deleting product')}
+  }
+};
 
 function rMod(){
   if(!D)return;const m=D.metrics.model,n=D.metrics.seasonal_naive,ms=[['WAPE (%)',m.wape,n.wape,'%'],['MAPE (%)',m.mape,n.mape,'%'],['RMSE (units)',m.rmse,n.rmse,'']];
@@ -750,16 +1001,18 @@ $('dCopy').onclick=()=>{const x=D.rows[drwI];if(!x)return;navigator.clipboard?.w
 function sch(){clearTimeout(tm);tm=setTimeout(run,280)}
 ids.forEach(i=>{const inp=$(i),r=$(i+'_r');inp.oninput=()=>{document.querySelectorAll('[data-p]').forEach(b=>b.classList.remove('ap'));if(r)r.value=Math.min(+r.max,Math.max(+r.min,+inp.value||0));updL();sch()};if(r)r.oninput=()=>{document.querySelectorAll('[data-p]').forEach(b=>b.classList.remove('ap'));inp.value=r.value;updL();sch()}});
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-p]').forEach(x=>x.classList.remove('ap'));b.classList.add('ap');const p=PR[b.dataset.p];ids.forEach(i=>$(i).value=p[i]);syncS();toast('Preset: '+b.textContent);run()});
-$('expBtn').onclick=()=>{if(!D)return;const rs=[['SKU','Category','Risk','Supplier','Lead Days','Stock','Coverage Days','Next 7d','Safety','ROP','Need','Order','Cost'].join(',')];fRows().forEach(x=>rs.push([`"${x.name}"`,x.cat,x.risk,`"${x.supplier}"`,x.lead,x.stock,x.cov,x.week,x.safety,x.reorder_point,x.need,x.order,x.cost].join(',')));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rs.join('\n')],{type:'text/csv;charset=utf-8;'}));a.download='nexstock-purchase-order.csv';a.click();URL.revokeObjectURL(a.href);toast('Exported CSV')};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&D){e.preventDefault();$('savBtn').click()}if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();if(vAct!=='orders')setV('orders');$('qIn').focus()}});
+$('expBtn').onclick=()=>{if(!D||!D.rows.length)return;const rs=[['SKU Code','Product Name','Category','Risk','Supplier','Lead Days','Stock','Price','Unit Cost','Margin','Volume','Coverage Days','Next 7d','Safety','ROP','Need','Order','Order Cost'].join(',')];fRows().forEach(x=>rs.push([`"${x.sku||''}"`,`"${x.name}"`,`"${x.cat}"`,x.risk,`"${x.supplier}"`,x.lead,x.stock,x.price||0,x.unit_cost||0,x.margin||0,x.volume||1,x.cov,x.week,x.safety,x.reorder_point,x.need,x.order,x.cost].join(',')));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rs.join('\n')],{type:'text/csv;charset=utf-8;'}));a.download='nexstock-purchase-order.csv';a.click();URL.revokeObjectURL(a.href);toast('Exported CSV')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeD();closePM()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&D){e.preventDefault();$('savBtn').click()}if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();if(vAct!=='orders')setV('orders');$('qIn').focus()}});
 // ---- i18n Dictionary (EN, HI, TE, TA) ----
 const I18N={
   en:{
     loginTitle:'Sign in to NEXSTOCK AI',
-    loginSub:'Protected workspace. Enter your credentials to access inventory forecasts and optimization data.',
-    username:'Username',password:'Password',signIn:'Sign In',signingIn:'Signing in…',
-    demoHint:'Demo: admin / nexstock2026',autofill:'Autofill',badCreds:'Invalid username or password.',
-    navOverview:'Overview',navForecasts:'Forecasts',navOrders:'Order Plan',navScenarios:'Scenarios',navModel:'Model & Backtest',
+    loginSub:'Sign in with your Supabase account to access live inventory, forecasts, and optimization.',
+    emailLbl:'Email',password:'Password',confirmPassword:'Confirm Password',signIn:'Sign In',signingIn:'Signing in…',
+    register:'Register',registering:'Creating account…',createAccount:'Create your account',
+    sbAuthHint:'Secured by Supabase Auth · RLS enabled',badCreds:'Invalid email or password.',pwMismatch:'Passwords do not match.',
+    navOverview:'Overview',navProducts:'Products',navForecasts:'Forecasts',navOrders:'Order Plan',navScenarios:'Scenarios',navModel:'Model & Backtest',
+    addProduct:'+ Add Product',
     exportCsv:'Export CSV',saveScenario:'Save Scenario',
     constraintsTitle:'Optimization Constraints',liveMilp:'Live MILP solver',
     pDefault:'Default',pTight:'Tight Budget',pPeak:'Peak +30%',pDelay:'Delay +4d',pHigh:'99% Service',
@@ -776,9 +1029,11 @@ const I18N={
   hi:{
     loginTitle:'NEXSTOCK AI में साइन इन करें',
     loginSub:'सुरक्षित कार्यक्षेत्र। पूर्वानुमान और अनुकूलन डेटा देखने के लिए लॉग इन करें।',
-    username:'उपयोगकर्ता नाम',password:'पासवर्ड',signIn:'साइन इन करें',signingIn:'लॉग इन हो रहा है…',
-    demoHint:'डेमो: admin / nexstock2026',autofill:'स्वतः भरें',badCreds:'गलत उपयोगकर्ता नाम या पासवर्ड।',
-    navOverview:'सारांश',navForecasts:'पूर्वानुमान',navOrders:'ऑर्डर योजना',navScenarios:'परिदृश्य',navModel:'मॉडल और बैकटेस्ट',
+    emailLbl:'ईमेल',password:'पासवर्ड',confirmPassword:'पासवर्ड की पुष्टि करें',signIn:'साइन इन करें',signingIn:'लॉग इन हो रहा है…',
+    register:'पंजीकरण',registering:'खाता बन रहा है…',createAccount:'नया खाता बनाएं',
+    sbAuthHint:'Supabase Auth द्वारा सुरक्षित · RLS चालू',badCreds:'गलत ईमेल या पासवर्ड।',pwMismatch:'पासवर्ड मेल नहीं खाते।',
+    navOverview:'सारांश',navProducts:'उत्पाद',navForecasts:'पूर्वानुमान',navOrders:'ऑर्डर योजना',navScenarios:'परिदृश्य',navModel:'मॉडल और बैकटेस्ट',
+    addProduct:'+ उत्पाद जोड़ें',
     exportCsv:'CSV निर्यात',saveScenario:'परिदृश्य सहेजें',
     constraintsTitle:'अनुकूलन सीमाएँ',liveMilp:'लाइव MILP सॉल्वर',
     pDefault:'डिफ़ॉल्ट',pTight:'सीमित बजट',pPeak:'पीक +30%',pDelay:'देरी +4 दिन',pHigh:'99% सेवा',
@@ -795,9 +1050,11 @@ const I18N={
   te:{
     loginTitle:'NEXSTOCK AI లో సైన్ ఇన్ చేయండి',
     loginSub:'రక్షిత వర్క్‌స్పేస్. అంచనాలు మరియు ఆప్టిమైజేషన్ డేటాను చూడటానికి లాగిన్ చేయండి.',
-    username:'వినియోగదారు పేరు',password:'పాస్‌వర్డ్',signIn:'సైన్ ఇన్',signingIn:'లాగిన్ అవుతోంది…',
-    demoHint:'డెమో: admin / nexstock2026',autofill:'ఆటోఫిల్',badCreds:'చెల్లని వినియోగదారు పేరు లేదా పాస్‌వర్డ్.',
-    navOverview:'సమీక్ష',navForecasts:'అంచనాలు',navOrders:'ఆర్డర్ ప్రణాళిక',navScenarios:'దృశ్యాలు',navModel:'మోడల్ & బ్యాక్‌టెస్ట్',
+    emailLbl:'ఇమెయిల్',password:'పాస్‌వర్డ్',confirmPassword:'పాస్‌వర్డ్ నిర్ధారించండి',signIn:'సైన్ ఇన్',signingIn:'లాగిన్ అవుతోంది…',
+    register:'నమోదు',registering:'ఖాతా సృష్టిస్తోంది…',createAccount:'కొత్త ఖాతాను సృష్టించండి',
+    sbAuthHint:'Supabase Auth ద్వారా సురక్షితం · RLS సక్రియం',badCreds:'చెల్లని ఇమెయిల్ లేదా పాస్‌వర్డ్.',pwMismatch:'పాస్‌వర్డ్‌లు సరిపోలడం లేదు.',
+    navOverview:'సమీక్ష',navProducts:'ఉత్పత్తులు',navForecasts:'అంచనాలు',navOrders:'ఆర్డర్ ప్రణాళిక',navScenarios:'దృశ్యాలు',navModel:'మోడల్ & బ్యాక్‌టెస్ట్',
+    addProduct:'+ ఉత్పత్తి జోడించు',
     exportCsv:'CSV ఎగుమతి',saveScenario:'దృశ్యాన్ని సేవ్ చేయి',
     constraintsTitle:'ఆప్టిమైజేషన్ పరిమితులు',liveMilp:'లైవ్ MILP సాల్వర్',
     pDefault:'డిఫాల్ట్',pTight:'తక్కువ బడ్జెట్',pPeak:'పీక్ +30%',pDelay:'ఆలస్యం +4రో',pHigh:'99% సేవ',
@@ -814,9 +1071,11 @@ const I18N={
   ta:{
     loginTitle:'NEXSTOCK AI-ல் உள்நுழையவும்',
     loginSub:'பாதுகாக்கப்பட்ட பணித்தளம். முன்னறிவிப்பு மற்றும் மேம்படுத்தல் தரவை அணுக உள்நுழையவும்.',
-    username:'பயனர்பெயர்',password:'கடவுச்சொல்',signIn:'உள்நுழைக',signingIn:'உள்நுழைகிறது…',
-    demoHint:'டெமோ: admin / nexstock2026',autofill:'தானாக நிரப்பு',badCreds:'தவறான பயனர்பெயர் அல்லது கடவுச்சொல்.',
-    navOverview:'கண்ணோட்டம்',navForecasts:'முன்னறிவிப்புகள்',navOrders:'ஆர்டர் திட்டம்',navScenarios:'சூழ்நிலைகள்',navModel:'மாதிரி & பேக்டெஸ்ட்',
+    emailLbl:'மின்னஞ்சல்',password:'கடவுச்சொல்',confirmPassword:'கடவுச்சொல் உறுதிப்படுத்தல்',signIn:'உள்நுழைக',signingIn:'உள்நுழைகிறது…',
+    register:'பதிவு செய்',registering:'கணக்கு உருவாகிறது…',createAccount:'புதிய கணக்கை உருவாக்கு',
+    sbAuthHint:'Supabase Auth பாதுகாப்பு · RLS இயக்கம்',badCreds:'தவறான மின்னஞ்சல் அல்லது கடவுச்சொல்.',pwMismatch:'கடவுச்சொற்கள் பொருந்தவில்லை.',
+    navOverview:'கண்ணோட்டம்',navProducts:'பொருட்கள்',navForecasts:'முன்னறிவிப்புகள்',navOrders:'ஆர்டர் திட்டம்',navScenarios:'சூழ்நிலைகள்',navModel:'மாதிரி & பேக்டெஸ்ட்',
+    addProduct:'+ பொருள் சேர்',
     exportCsv:'CSV ஏற்றுமதி',saveScenario:'சூழ்நிலையை சேமி',
     constraintsTitle:'மேம்படுத்தல் கட்டுப்பாடுகள்',liveMilp:'நேரடி MILP தீர்வி',
     pDefault:'இயல்பு',pTight:'குறைந்த பட்ஜெட்',pPeak:'உச்சம் +30%',pDelay:'தாமதம் +4நா',pHigh:'99% சேவை',
@@ -839,18 +1098,17 @@ function applyLang(){
   $('langSel').value=lang;$('langAuth').value=lang;
   document.querySelectorAll('[data-i18n]').forEach(el=>{
     const k=el.dataset.i18n;
-    if(k==='demoHint'){el.innerHTML=esc(tr(k)).replace('admin','<b class="num">admin</b>').replace('nexstock2026','<b class="num">nexstock2026</b>');}
-    else el.textContent=tr(k);
+    el.textContent=tr(k);
   });
-  VM.overview[1]=tr('navOverview');VM.forecasts[1]=tr('navForecasts');VM.orders[1]=tr('navOrders');VM.scenarios[1]=tr('navScenarios');VM.model[1]=tr('navModel');
+  VM.overview[1]=tr('navOverview');VM.products[1]=tr('navProducts');VM.forecasts[1]=tr('navForecasts');VM.orders[1]=tr('navOrders');VM.scenarios[1]=tr('navScenarios');VM.model[1]=tr('navModel');
   $('pT').textContent=VM[vAct][1];
+  setAuthMode(authMode);
   if(D){setSt('',tr('ready'));}
 }
 $('langSel').onchange=()=>{lang=$('langSel').value;localStorage.setItem('nexstock-lang',lang);applyLang()};
 $('langAuth').onchange=()=>{lang=$('langAuth').value;localStorage.setItem('nexstock-lang',lang);applyLang()};
-applyLang();
 
-// ---- Authentication ----
+// ---- Supabase Authentication (Email / Password + Register + Logout) ----
 const authTokKey='nexstock-tok';
 function apiFetch(url,opts={}){
   const tok=sessionStorage.getItem(authTokKey);
@@ -858,45 +1116,84 @@ function apiFetch(url,opts={}){
   if(tok)headers['Authorization']='Bearer '+tok;
   return fetch(url,{credentials:'same-origin',...opts,headers});
 }
+function setAuthMode(mode){
+  authMode=mode;
+  const reg=mode==='register';
+  $('tabLogin').classList.toggle('act',!reg);
+  $('tabLogin').setAttribute('aria-selected',String(!reg));
+  $('tabReg').classList.toggle('act',reg);
+  $('tabReg').setAttribute('aria-selected',String(reg));
+  $('confirmWrap').style.display=reg?'flex':'none';
+  $('lp2').required=reg;
+  $('lp').setAttribute('autocomplete',reg?'new-password':'current-password');
+  $('authTitle').textContent=reg?tr('createAccount'):tr('loginTitle');
+  $('loginSubmit').textContent=reg?tr('register'):tr('signIn');
+  $('authErr').classList.remove('sh');
+  $('authOk').classList.remove('sh');
+}
+$('tabLogin').onclick=()=>setAuthMode('login');
+$('tabReg').onclick=()=>setAuthMode('register');
 function lockUI(){
   $('appRoot').classList.add('locked');
   $('authWrap').classList.remove('hide');
   sessionStorage.removeItem(authTokKey);
-  D=null;
+  D=null;PRODS=[];saved=[];
 }
 function unlockUI(user){
+  const label=(user&&typeof user==='object')?(user.email||user.id||'user'):String(user||'user');
   $('authWrap').classList.add('hide');
   $('appRoot').classList.remove('locked');
-  $('sbUser').textContent=user+' · IGNITE 2026';
-  run();
+  $('sbUser').textContent=label;
+  loadProducts().then(()=>{loadScenarios();run()});
 }
 $('pwEye').onclick=()=>{
   const inp=$('lp');
   inp.type=inp.type==='password'?'text':'password';
 };
-$('fillDemo').onclick=()=>{$('lu').value='admin';$('lp').value='nexstock2026'};
 $('loginForm').onsubmit=async e=>{
   e.preventDefault();
-  const err=$('authErr'),btn=$('loginSubmit');
-  err.classList.remove('sh');btn.disabled=true;btn.textContent=tr('signingIn');
+  const err=$('authErr'),ok=$('authOk'),btn=$('loginSubmit');
+  err.classList.remove('sh');ok.classList.remove('sh');
+  const email=$('lu').value.trim(),password=$('lp').value;
+  if(authMode==='register'&&password!==$('lp2').value){
+    err.textContent=tr('pwMismatch');err.classList.add('sh');return;
+  }
+  btn.disabled=true;btn.textContent=authMode==='register'?tr('registering'):tr('signingIn');
   try{
-    const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({username:$('lu').value,password:$('lp').value})});
-    if(!r.ok){err.textContent=tr('badCreds');err.classList.add('sh');return}
-    const j=await r.json();
-    if(j.token)sessionStorage.setItem(authTokKey,j.token);
-    toast(tr('signedIn')+j.user);
-    unlockUI(j.user||'admin');
+    const endpoint=authMode==='register'?'/api/register':'/api/login';
+    const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email,password})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){err.textContent=j.detail||tr('badCreds');err.classList.add('sh');return}
+    if(authMode==='register'&&j.email_confirmation_required){
+      ok.textContent=j.message||'Account created! Check your email to confirm before signing in.';
+      ok.classList.add('sh');
+      setAuthMode('login');
+      ok.classList.add('sh');
+      return;
+    }
+    if(j.access_token)sessionStorage.setItem(authTokKey,j.access_token);
+    toast(tr('signedIn')+((j.user&&j.user.email)||email));
+    unlockUI(j.user||{email});
   }catch{err.textContent=tr('offlineErr');err.classList.add('sh')}
-  finally{btn.disabled=false;btn.textContent=tr('signIn')}
+  finally{btn.disabled=false;btn.textContent=authMode==='register'?tr('register'):tr('signIn')}
 };
 $('outBtn').onclick=async()=>{
   try{await apiFetch('/api/logout',{method:'POST'})}catch{}
-  lockUI();$('lp').value='';toast(tr('signedOut'));
+  lockUI();$('lp').value='';$('lp2').value='';toast(tr('signedOut'));
 };
+applyLang();
 (async()=>{
   try{
-    const r=await apiFetch('/api/me');
-    if(r.ok){const j=await r.json();unlockUI(j.user||'admin');return}
+    let r=await apiFetch('/api/me');
+    if(r.status===401){
+      const rf=await fetch('/api/refresh',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'});
+      if(rf.ok){
+        const rj=await rf.json();
+        if(rj.access_token)sessionStorage.setItem(authTokKey,rj.access_token);
+        r=await apiFetch('/api/me');
+      }
+    }
+    if(r.ok){const j=await r.json();unlockUI(j.user);return}
   }catch{}
   lockUI();
 })();
