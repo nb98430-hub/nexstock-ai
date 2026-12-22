@@ -1,0 +1,903 @@
+<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXSTOCK AI — Enterprise Inventory Intelligence</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232dd4bf'/%3E%3Cstop offset='1' stop-color='%23065f46'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M7 22l5-6 4 3 8-9' fill='none' stroke='%23041411' stroke-width='2.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='10' r='2.3' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root,[data-theme=dark]{
+  --bg:#060a09;
+  --bg-grad:radial-gradient(1100px 480px at 14% -10%,rgba(20,184,166,.085),transparent 62%),radial-gradient(900px 420px at 92% -4%,rgba(16,185,129,.055),transparent 58%);
+  --sb:#09100e;
+  --sf:#0d1614;
+  --sf2:#111d1a;
+  --sf3:#162622;
+  --hov:#152420;
+  --ln:rgba(155,205,193,.10);
+  --ln2:rgba(155,205,193,.20);
+  --ink:#edf5f2;
+  --ink2:#98b0a9;
+  --ink3:#617a73;
+  --ac:#2dd4bf;
+  --ac2:#14b8a6;
+  --ac-s:rgba(45,212,191,.12);
+  --ac-b:rgba(45,212,191,.28);
+  --em:#34d399;
+  --em-s:rgba(52,211,153,.12);
+  --bad:#fb7185;
+  --bad-s:rgba(251,113,133,.13);
+  --wrn:#fbbf24;
+  --wrn-s:rgba(251,191,36,.12);
+  --inf:#60a5fa;
+  --inf-s:rgba(96,165,250,.12);
+  --pur:#c084fc;
+  --pur-s:rgba(192,132,252,.12);
+  --tb-bg:rgba(6,10,9,.78);
+  --sh:0 1px 0 rgba(255,255,255,.03) inset,0 12px 32px -16px rgba(0,0,0,.75);
+  --sh-lg:0 24px 64px -16px rgba(0,0,0,.85);
+  --r:14px;--r2:9px;--sw:240px;
+  color-scheme:dark;
+}
+[data-theme=light]{
+  --bg:#f4f7f6;
+  --bg-grad:radial-gradient(1000px 440px at 10% -8%,rgba(13,148,136,.08),transparent 60%),radial-gradient(800px 380px at 94% 0%,rgba(16,185,129,.06),transparent 56%);
+  --sb:#0b1513;
+  --sf:#ffffff;
+  --sf2:#f3f7f5;
+  --sf3:#e8efec;
+  --hov:#ebf3f0;
+  --ln:#d8e3df;
+  --ln2:#bacdc6;
+  --ink:#0b1b18;
+  --ink2:#455d57;
+  --ink3:#6e857f;
+  --ac:#0d7a69;
+  --ac2:#0f9d88;
+  --ac-s:rgba(13,122,105,.10);
+  --ac-b:rgba(13,122,105,.28);
+  --em:#059669;
+  --em-s:rgba(5,150,105,.10);
+  --bad:#be123c;
+  --bad-s:rgba(190,18,60,.09);
+  --wrn:#b45309;
+  --wrn-s:rgba(180,83,9,.10);
+  --inf:#1d4ed8;
+  --inf-s:rgba(29,78,216,.09);
+  --pur:#7e22ce;
+  --pur-s:rgba(126,34,206,.09);
+  --tb-bg:rgba(244,247,246,.82);
+  --sh:0 1px 2px rgba(11,27,24,.04),0 8px 24px -10px rgba(11,27,24,.08);
+  --sh-lg:0 24px 56px -14px rgba(11,27,24,.22);
+  color-scheme:light;
+}
+*{box-sizing:border-box}html,body{margin:0;padding:0;min-height:100%}
+body{font:13.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,system-ui,sans-serif;background:var(--bg);background-image:var(--bg-grad);background-attachment:fixed;color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.num{font-variant-numeric:tabular-nums}.app{display:flex;min-height:100vh}
+
+/* Sidebar */
+.sb{width:var(--sw);background:var(--sb);color:#d7e5e0;border-right:1px solid rgba(155,205,193,.09);display:flex;flex-direction:column;padding:16px 12px;position:fixed;inset:0 auto 0 0;z-index:35;transition:width .22s cubic-bezier(.22,1,.36,1),transform .22s cubic-bezier(.22,1,.36,1)}
+.sb.col{width:68px}.sb.col .sb-txt,.sb.col .sb-f,.sb.col .nb,.sb.col .sb-sec{display:none}.sb.col .nav{justify-content:center;padding:10px}.sb.col .sb-b{justify-content:center;padding:4px 0 16px}
+.sb-b{display:flex;align-items:center;gap:11px;padding:4px 8px 16px;border-bottom:1px solid rgba(155,205,193,.09);margin-bottom:14px;min-height:56px}
+.sb-logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#2dd4bf,#065f46);display:grid;place-items:center;flex-shrink:0;box-shadow:0 6px 18px -6px rgba(45,212,191,.45)}
+.sb-t{font-size:14.5px;font-weight:800;color:#fff;letter-spacing:-.015em;line-height:1.1}.sb-s{font-size:9.5px;font-weight:700;color:#2dd4bf;letter-spacing:.12em;text-transform:uppercase;margin-top:3px}
+.sb-sec{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4f6962;padding:8px 10px 4px}
+.sb-nav{display:flex;flex-direction:column;gap:3px;flex:1}
+.nav{width:100%;background:0;border:1px solid transparent;color:#7e9891;padding:9px 10px;border-radius:9px;display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 12.5px/1.2 inherit;cursor:pointer;transition:background .15s,color .15s,border-color .15s;position:relative}
+.nav-l{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.nav:hover{background:rgba(255,255,255,.045);color:#e8f3ef}
+.nav.act{background:rgba(45,212,191,.11);border-color:rgba(45,212,191,.22);color:#5eead4}
+.nav.act::before{content:"";position:absolute;left:-12px;top:7px;bottom:7px;width:3px;border-radius:0 3px 3px 0;background:#2dd4bf}
+.nb{font-size:10px;font-weight:700;padding:1.5px 6.5px;border-radius:99px;background:rgba(255,255,255,.07);color:#b7cdc7}
+.nb.urg{background:rgba(251,113,133,.18);color:#fda4af}
+.sb-f{border-top:1px solid rgba(155,205,193,.09);padding:12px 8px 2px;margin-top:10px;font-size:10.5px;color:#5c7770;line-height:1.5}.sb-f strong{color:#cfe2dc;display:flex;align-items:center;gap:6px;margin-bottom:3px;font-size:11px}
+
+/* Main */
+.main{flex:1;margin-left:var(--sw);min-width:0;display:flex;flex-direction:column;transition:margin-left .22s cubic-bezier(.22,1,.36,1)}
+.main.col{margin-left:68px}
+.tb{position:sticky;top:0;z-index:25;background:var(--tb-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--ln);padding:11px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tb-l{display:flex;align-items:center;gap:10px;min-width:0}.tb-crumb{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ac);line-height:1;margin-bottom:2px}
+.tb-t{margin:0;font-size:17px;font-weight:800;letter-spacing:-.025em;line-height:1.15}
+.tb-r{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ct{padding:20px 24px 56px;max-width:1460px;width:100%;margin:0 auto}
+
+/* Status Pill */
+.sp{display:inline-flex;align-items:center;gap:7px;padding:5.5px 11px;border-radius:99px;border:1px solid var(--ln);background:var(--sf);font-size:11.5px;font-weight:600;color:var(--ink2)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--em);box-shadow:0 0 0 3px var(--em-s)}
+.sp.load .dot{background:var(--wrn);box-shadow:0 0 0 3px var(--wrn-s);animation:pu .95s ease-in-out infinite}
+.sp.err .dot{background:var(--bad);box-shadow:0 0 0 3px var(--bad-s)}
+@keyframes pu{50%{opacity:.25}}
+
+/* Buttons */
+button.b{font:600 12px/1.2 inherit;padding:7px 12px;border-radius:var(--r2);border:1px solid var(--ln);background:var(--sf);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .14s ease;white-space:nowrap}
+button.b:hover:not(:disabled){background:var(--hov);border-color:var(--ln2)}
+button.b:active:not(:disabled){transform:translateY(1px)}
+button.b.pri{background:linear-gradient(135deg,var(--ac2),var(--ac));border-color:transparent;color:#041a16;font-weight:700;box-shadow:0 4px 14px -5px rgba(45,212,191,.55)}
+[data-theme=light] button.b.pri{color:#fff;box-shadow:0 4px 12px -4px rgba(13,122,105,.5)}
+button.b.pri:hover:not(:disabled){filter:brightness(1.06)}
+button.b.gh{background:0;border-color:transparent;color:var(--ink2)}button.b.gh:hover:not(:disabled){background:var(--sf3);color:var(--ink)}
+button.b.ic{padding:7px 8px}button.b.sm{padding:5px 9px;font-size:11.5px}
+button.b.ap{background:var(--ac-s);border-color:var(--ac-b);color:var(--ac)}
+button.b:disabled{opacity:.42;cursor:not-allowed}
+.kbd{font:600 10px/1 ui-monospace,SFMono-Regular,Consolas,monospace;padding:2px 5px;border-radius:4px;border:1px solid var(--ln2);color:var(--ink3);background:var(--sf2)}
+
+/* Inputs & Premium Range Sliders */
+input[type=number],input[type=search],select{font:inherit;font-size:12.5px;padding:6px 10px;border-radius:8px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);outline:0;transition:border-color .14s,box-shadow .14s}
+input:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-s)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;background:var(--sf3);outline:0;margin:8px 0 2px;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;background:var(--ac);border:2px solid var(--sf);box-shadow:0 0 0 1px var(--ac-b),0 2px 6px rgba(0,0,0,.35);cursor:pointer;transition:transform .12s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.18)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--ac);border:2px solid var(--sf);cursor:pointer}
+
+/* Cards & Hierarchy */
+.view{display:none;animation:fi .22s cubic-bezier(.22,1,.36,1)}.view.act{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);box-shadow:var(--sh);padding:18px 20px;transition:border-color .18s,transform .18s}
+.card:hover{border-color:var(--ln2)}
+.ch{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.ctit{margin:0;font-size:14px;font-weight:750;letter-spacing:-.015em;display:flex;align-items:center;gap:7px}
+.csub{margin:2px 0 0;font-size:11.5px;color:var(--ink3)}
+
+/* Simulator */
+.sim{margin-bottom:16px;padding:14px 18px;background:linear-gradient(180deg,var(--sf2),var(--sf))}
+.sim-t{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sim-l{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:-.01em}
+.prs{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.cg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.cbox{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:9px 11px;transition:border-color .15s}.cbox:focus-within{border-color:var(--ac-b)}
+.chdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:4px}
+.chdr label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3)}
+.cv{font-size:11.5px;font-weight:750;color:var(--ac);background:var(--ac-s);padding:1px 6px;border-radius:5px}
+.cbox input[type=number]{width:100%;padding:5px 8px;font-weight:650;background:var(--sf2);border-color:transparent}.cbox input[type=number]:focus{background:var(--sf);border-color:var(--ac)}
+
+/* KPI Grid */
+.kg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:16px}
+.kpi{background:linear-gradient(160deg,var(--sf2) 0%,var(--sf) 70%);border:1px solid var(--ln);border-radius:var(--r);box-shadow:var(--sh);padding:16px 18px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:7px;transition:border-color .18s,transform .18s}
+.kpi:hover{border-color:var(--ln2);transform:translateY(-2px)}
+.kpi::before{content:"";position:absolute;top:0;left:18px;right:18px;height:1px;background:linear-gradient(90deg,transparent,var(--ac),transparent);opacity:.55}
+.kpi.k2::before{background:linear-gradient(90deg,transparent,var(--inf),transparent)}
+.kpi.k3::before{background:linear-gradient(90deg,transparent,var(--em),transparent)}
+.kpi.k4::before{background:linear-gradient(90deg,transparent,var(--bad),transparent)}
+.kt{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3)}
+.ki{width:28px;height:28px;border-radius:8px;background:var(--ac-s);color:var(--ac);border:1px solid var(--ac-b);display:grid;place-items:center;flex-shrink:0}
+.kpi.k2 .ki{background:var(--inf-s);color:var(--inf);border-color:rgba(96,165,250,.22)}
+.kpi.k3 .ki{background:var(--em-s);color:var(--em);border-color:rgba(52,211,153,.22)}
+.kpi.k4 .ki{background:var(--bad-s);color:var(--bad);border-color:rgba(251,113,133,.22)}
+.kvv{font-size:27px;font-weight:800;letter-spacing:-.035em;line-height:1.08}
+.km{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink2);flex-wrap:wrap}
+.dl{display:inline-flex;align-items:center;gap:3px;padding:1.5px 7px;border-radius:99px;font-size:10.5px;font-weight:700}
+.dl.pos{background:var(--em-s);color:var(--em)}.dl.neg{background:var(--bad-s);color:var(--bad)}.dl.neu{background:var(--sf3);color:var(--ink2)}
+.pr{height:5px;border-radius:99px;background:var(--sf3);overflow:hidden;display:flex}.pr>span{display:block;height:100%;transition:width .45s cubic-bezier(.22,1,.36,1)}
+.rchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:1px}
+.rc{font:700 10.5px/1 inherit;padding:4px 7px;border-radius:6px;border:0;cursor:pointer;transition:filter .12s}.rc:hover{filter:brightness(1.15)}
+.rc.Stockout{background:var(--bad-s);color:var(--bad)}.rc.Reorder{background:var(--wrn-s);color:var(--wrn)}.rc.Overstock{background:var(--inf-s);color:var(--inf)}.rc.Healthy{background:var(--em-s);color:var(--em)}
+
+/* Grids */
+.g2{display:grid;grid-template-columns:1.18fr 1fr;gap:15px;margin-bottom:15px}
+.g2e{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:15px}
+.gfc{display:grid;grid-template-columns:280px 1fr;gap:15px}
+
+/* Charts & Data Viz */
+.swrap{position:relative;width:100%}.swrap svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:#0a1513;color:#edf5f2;border:1px solid var(--ln2);font-size:11.5px;font-weight:600;padding:7px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-118%);opacity:0;transition:opacity .1s;box-shadow:var(--sh-lg);z-index:20}
+[data-theme=light] .tip{background:#0b1b18;color:#fff}
+.lg{display:flex;flex-wrap:wrap;gap:13px;font-size:11px;color:var(--ink2);margin-top:10px}.lg span{display:inline-flex;align-items:center;gap:5px}
+.ld{width:9px;height:9px;border-radius:3px;display:inline-block}.ll{width:14px;height:0;border-top:2px solid var(--inf);display:inline-block}.lds{width:14px;height:0;border-top:2px dashed var(--wrn);display:inline-block}
+
+.dg{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center}
+.dleg{display:flex;flex-direction:column;gap:6px}
+.drow{display:flex;align-items:center;justify-content:space-between;padding:6.5px 10px;border-radius:8px;border:1px solid var(--ln);background:var(--sf2);cursor:pointer;transition:.13s}.drow:hover{border-color:var(--ln2);background:var(--hov)}
+.hbl{display:flex;flex-direction:column;gap:10px}.hbi{display:flex;flex-direction:column;gap:4px}.hbt{display:flex;justify-content:space-between;gap:8px;font-size:12px}.hbtr{height:8px;border-radius:99px;background:var(--sf3);overflow:hidden}.hbs{height:100%;border-radius:99px;transition:width .45s cubic-bezier(.22,1,.36,1)}
+.ul{display:flex;flex-direction:column;gap:6px}.ui{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:9px;border:1px solid var(--ln);background:var(--sf2);cursor:pointer;transition:.13s}.ui:hover{background:var(--hov);border-color:var(--ln2)}
+.bdg{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:99px;font-size:10.5px;font-weight:700;letter-spacing:.01em}.bdg::before{content:"";width:5.5px;height:5.5px;border-radius:50%;background:currentColor}
+.bdg.Stockout{background:var(--bad-s);color:var(--bad)}.bdg.Reorder{background:var(--wrn-s);color:var(--wrn)}.bdg.Overstock{background:var(--inf-s);color:var(--inf)}.bdg.Healthy{background:var(--em-s);color:var(--em)}
+.cat{font-size:10px;font-weight:600;padding:1.5px 6px;border-radius:5px;background:var(--sf3);color:var(--ink2)}
+
+/* Tables */
+.tw{overflow-x:auto;border:1px solid var(--ln);border-radius:10px}.ts{max-height:560px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--ln);text-align:left;white-space:nowrap}tr:last-child td{border-bottom:0}
+th{background:var(--sf2);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);position:sticky;top:0;z-index:2}
+th.s{cursor:pointer;user-select:none}th.s:hover{color:var(--ink)}th.r,td.r{text-align:right}
+tr.dr{cursor:pointer;transition:background .1s}tr.dr:hover{background:var(--hov)}
+tr.dr.sel{background:var(--ac-s)}tr.dr.sel td:first-child{box-shadow:inset 3px 0 0 var(--ac)}
+tr.opt-r td:first-child{box-shadow:inset 3px 0 0 var(--ac)}
+.cb{width:52px;height:5px;border-radius:99px;background:var(--sf3);overflow:hidden;display:inline-block;vertical-align:middle;margin-right:6px}.cb>span{display:block;height:100%;border-radius:99px}
+
+/* Toolbar & Pills */
+.tbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.pls{display:flex;flex-wrap:wrap;gap:5px}.fr{display:flex;flex-wrap:wrap;gap:7px}
+.pl{font:600 11.5px/1.2 inherit;padding:5px 11px;border-radius:99px;border:1px solid var(--ln);background:var(--sf);color:var(--ink2);cursor:pointer;transition:.13s}
+.pl:hover{border-color:var(--ln2);color:var(--ink)}.pl.act{background:var(--ac-s);border-color:var(--ac-b);color:var(--ac)}
+
+/* Forecast Explorer & Stats */
+.skul{overflow-y:auto;display:flex;flex-direction:column;gap:5px;max-height:515px;margin-top:8px}
+.skuo{width:100%;text-align:left;background:var(--sf2);border:1px solid var(--ln);border-radius:9px;padding:8px 10px;cursor:pointer;color:var(--ink);transition:.12s}
+.skuo:hover{background:var(--hov);border-color:var(--ln2)}.skuo.act{background:var(--ac-s);border-color:var(--ac-b)}
+.ssg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:12px}
+.ssb{background:var(--sf2);border:1px solid var(--ln);border-radius:9px;padding:9px 11px}.ssb .k{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3)}.ssb .v{font-size:16px;font-weight:800;margin-top:2px}.ssb .s{font-size:11px;color:var(--ink2)}
+
+/* Drawer */
+.dbg{position:fixed;inset:0;background:rgba(2,8,7,.6);backdrop-filter:blur(3px);z-index:50;opacity:0;pointer-events:none;transition:.2s}.dbg.op{opacity:1;pointer-events:auto}
+.drw{position:fixed;top:0;right:0;bottom:0;width:min(500px,100vw);background:var(--sf);border-left:1px solid var(--ln2);box-shadow:var(--sh-lg);z-index:60;transform:translateX(102%);transition:transform .24s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column}.drw.op{transform:none}
+.drw-h{padding:18px 20px;border-bottom:1px solid var(--ln);display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.drw-b{padding:18px 20px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:15px}
+.drw-f{padding:13px 20px;border-top:1px solid var(--ln);display:flex;gap:8px;justify-content:flex-end;background:var(--sf2)}
+.kvg{display:grid;grid-template-columns:1fr 1fr;gap:9px}.kvb{background:var(--sf2);border:1px solid var(--ln);border-radius:9px;padding:9px 11px}.kvb .k{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3)}.kvb .v{font-size:14.5px;font-weight:750;margin-top:2px}
+
+/* Scenarios */
+.scg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:13px}
+.scc{background:var(--sf2);border:1px solid var(--ln);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:10px}.scc.best{border-color:var(--ac-b);background:linear-gradient(160deg,var(--ac-s),var(--sf2))}
+
+/* Toast / Error / Skeleton */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(18px);background:var(--sf3);color:var(--ink);border:1px solid var(--ln2);padding:8px 16px;border-radius:99px;font-size:12px;font-weight:600;box-shadow:var(--sh-lg);opacity:0;pointer-events:none;transition:.2s;z-index:80}.toast.sh{opacity:1;transform:translateX(-50%) translateY(0)}
+.err{display:none;background:var(--bad-s);color:var(--bad);border:1px solid rgba(251,113,133,.35);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-weight:600;font-size:12.5px}.err.sh{display:block}
+.emp{padding:28px;text-align:center;color:var(--ink3);font-size:12.5px}
+.sk{height:28px;border-radius:7px;background:linear-gradient(90deg,var(--sf3) 25%,var(--sf2) 50%,var(--sf3) 75%);background-size:200% 100%;animation:sm 1.2s infinite}@keyframes sm{to{background-position:-200% 0}}
+.mob{display:none}
+@media(max-width:1180px){.kg{grid-template-columns:repeat(2,minmax(0,1fr))}.cg{grid-template-columns:repeat(3,minmax(0,1fr))}.g2,.g2e,.gfc{grid-template-columns:1fr}.ssg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.sb{transform:translateX(-100%);width:var(--sw)!important}.sb.op{transform:none}.main,.main.col{margin-left:0}.mob{display:inline-flex}.desk-col{display:none}.tb{padding:10px 14px}.ct{padding:14px 12px 48px}.dg{grid-template-columns:1fr;justify-items:center}.dleg{width:100%}.kbd{display:none}}
+@media(max-width:600px){.kg,.cg{grid-template-columns:1fr}.kvv{font-size:24px}}
+@media print{.sb,.tb,.sim,.drw,.dbg,.toast,.auth-wrap{display:none!important}.main,.main.col{margin-left:0!important}.card{box-shadow:none!important;break-inside:avoid}}
+
+/* Auth Gate */
+.auth-wrap{position:fixed;inset:0;z-index:100;background:var(--bg);background-image:var(--bg-grad);display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-wrap.hide{display:none}
+.auth-card{width:min(420px,100%);background:var(--sf);border:1px solid var(--ln2);border-radius:18px;box-shadow:var(--sh-lg);padding:28px 26px;position:relative;overflow:hidden}
+.auth-card::before{content:"";position:absolute;top:0;left:24px;right:24px;height:1px;background:linear-gradient(90deg,transparent,var(--ac),transparent);opacity:.7}
+.auth-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:22px}
+.auth-brand{display:flex;align-items:center;gap:11px}
+.auth-title{margin:0 0 4px;font-size:21px;font-weight:800;letter-spacing:-.025em}
+.auth-sub{margin:0 0 20px;font-size:12.5px;color:var(--ink2)}
+.af{display:flex;flex-direction:column;gap:5px;margin-bottom:13px}
+.af label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3)}
+.pw-wrap{position:relative;display:flex;align-items:center}
+.pw-wrap input{width:100%;padding-right:40px}
+.pw-eye{position:absolute;right:6px;background:0;border:0;color:var(--ink3);cursor:pointer;padding:4px 6px;display:grid;place-items:center}
+.pw-eye:hover{color:var(--ink)}
+.af input[type=text],.af input[type=password]{font:inherit;font-size:13.5px;padding:10px 12px;border-radius:9px;border:1px solid var(--ln2);background:var(--sf2);color:var(--ink);outline:0;width:100%}
+.af input:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-s);background:var(--sf)}
+.auth-err{display:none;background:var(--bad-s);color:var(--bad);border:1px solid rgba(251,113,133,.32);border-radius:8px;padding:8px 11px;font-size:12px;font-weight:600;margin-bottom:12px}
+.auth-err.sh{display:block}
+.auth-btn{width:100%;justify-content:center;padding:11px;font-size:13.5px;margin-top:4px}
+.auth-hint{margin-top:16px;padding:10px 12px;border-radius:9px;background:var(--sf2);border:1px solid var(--ln);font-size:11.5px;color:var(--ink2);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lang-sel{padding:5px 8px;font-size:11.5px;font-weight:600;border-radius:8px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);cursor:pointer}
+.app.locked{display:none}
+</style></head><body>
+<div class="auth-wrap" id="authWrap" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="auth-card">
+    <div class="auth-top">
+      <div class="auth-brand">
+        <div class="sb-logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#041814" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/><path d="M17 6h4v4"/></svg></div>
+        <div><div class="sb-t" style="color:var(--ink)">NEXSTOCK AI</div><div class="sb-s" style="color:var(--ac)">Inventory OS</div></div>
+      </div>
+      <select class="lang-sel" id="langAuth" aria-label="Language">
+        <option value="en">EN · English</option>
+        <option value="hi">HI · हिन्दी</option>
+        <option value="te">TE · తెలుగు</option>
+        <option value="ta">TA · தமிழ்</option>
+      </select>
+    </div>
+    <h1 class="auth-title" id="authTitle" data-i18n="loginTitle">Sign in to NEXSTOCK AI</h1>
+    <p class="auth-sub" data-i18n="loginSub">Protected workspace. Enter your credentials to access inventory forecasts and optimization data.</p>
+    <div class="auth-err" id="authErr" role="alert"></div>
+    <form id="loginForm" autocomplete="on">
+      <div class="af">
+        <label for="lu" data-i18n="username">Username</label>
+        <input id="lu" name="username" type="text" required autocomplete="username" placeholder="admin">
+      </div>
+      <div class="af">
+        <label for="lp" data-i18n="password">Password</label>
+        <div class="pw-wrap">
+          <input id="lp" name="password" type="password" required autocomplete="current-password" placeholder="••••••••">
+          <button type="button" class="pw-eye" id="pwEye" aria-label="Show password">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <button type="submit" class="b pri auth-btn" id="loginSubmit" data-i18n="signIn">Sign In</button>
+    </form>
+    <div class="auth-hint">
+      <span data-i18n="demoHint">Demo: <b class="num">admin</b> / <b class="num">nexstock2026</b></span>
+      <button type="button" class="b sm gh" id="fillDemo" data-i18n="autofill">Autofill</button>
+    </div>
+  </div>
+</div>
+<div class="app locked" id="appRoot">
+<aside class="sb" id="sb">
+  <div class="sb-b">
+    <div class="sb-logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#041814" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/><path d="M17 6h4v4"/></svg></div>
+    <div class="sb-txt"><div class="sb-t">NEXSTOCK AI</div><div class="sb-s">Inventory OS</div></div>
+  </div>
+  <div class="sb-sec">Workspace</div>
+  <nav class="sb-nav">
+    <button class="nav act" data-v="overview" title="Overview"><span class="nav-l"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="sb-txt" data-i18n="navOverview">Overview</span></span></button>
+    <button class="nav" data-v="forecasts" title="Forecast Explorer"><span class="nav-l"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg><span class="sb-txt" data-i18n="navForecasts">Forecasts</span></span><span class="nb">100</span></button>
+    <button class="nav" data-v="orders" title="Order Plan"><span class="nav-l"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg><span class="sb-txt" data-i18n="navOrders">Order Plan</span></span><span id="nUrg" class="nb urg">—</span></button>
+    <button class="nav" data-v="scenarios" title="Scenarios"><span class="nav-l"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span class="sb-txt" data-i18n="navScenarios">Scenarios</span></span><span id="nSc" class="nb">0</span></button>
+    <button class="nav" data-v="model" title="Model & Backtest"><span class="nav-l"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg><span class="sb-txt" data-i18n="navModel">Model &amp; Backtest</span></span></button>
+  </nav>
+  <div class="sb-f"><strong><span style="width:6px;height:6px;border-radius:50%;background:#34d399;display:inline-block"></span><span id="sbUser">IGNITE 2026 · PS3</span></strong>Poisson Gradient Boosting<br>OR-Tools SCIP MILP Engine<br>Synthetic dataset · 100 SKUs</div>
+</aside>
+
+<div class="main" id="main">
+  <header class="tb">
+    <div class="tb-l">
+      <button class="b ic mob" id="mobBtn" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button class="b ic gh desk-col" id="colBtn" aria-label="Collapse sidebar" title="Toggle sidebar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></svg></button>
+      <div><div class="tb-crumb">NEXSTOCK AI / <span id="pCr">OVERVIEW</span></div><h1 class="tb-t" id="pT">Executive Overview</h1></div>
+    </div>
+    <div class="tb-r">
+      <span id="st" class="sp load" role="status"><span class="dot"></span><span id="stT">Initializing…</span></span>
+      <select class="lang-sel" id="langSel" aria-label="Language">
+        <option value="en">EN · English</option>
+        <option value="hi">HI · हिन्दी</option>
+        <option value="te">TE · తెలుగు</option>
+        <option value="ta">TA · தமிழ்</option>
+      </select>
+      <button class="b" id="expBtn" disabled><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m4-5 5 5 5-5m-5 5V3"/></svg><span data-i18n="exportCsv">Export CSV</span></button>
+      <button class="b pri" id="savBtn" disabled><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span data-i18n="saveScenario">Save Scenario</span></button>
+      <button class="b ic" id="thBtn" aria-label="Toggle theme" title="Toggle theme"><svg id="thIc" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"></svg></button>
+      <button class="b ic gh" id="outBtn" aria-label="Sign out" title="Sign out"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg></button>
+    </div>
+  </header>
+
+  <div class="ct">
+    <div id="err" class="err" role="alert"></div>
+
+    <!-- Optimization Constraints Studio -->
+    <section class="card sim" aria-label="Optimization constraints">
+      <div class="sim-t">
+        <div class="sim-l"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="2.3" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span data-i18n="constraintsTitle">Optimization Constraints</span> <span style="font-weight:500;color:var(--ink3);font-size:11.5px" data-i18n="liveMilp">Live MILP solver</span></div>
+        <div class="prs">
+          <button class="b sm ap" data-p="default" data-i18n="pDefault">Default</button>
+          <button class="b sm" data-p="tight" data-i18n="pTight">Tight Budget</button>
+          <button class="b sm" data-p="peak" data-i18n="pPeak">Peak +30%</button>
+          <button class="b sm" data-p="delay" data-i18n="pDelay">Delay +4d</button>
+          <button class="b sm" data-p="high" data-i18n="pHigh">99% Service</button>
+        </div>
+      </div>
+      <div class="cg">
+        <div class="cbox"><div class="chdr"><label for="budget" data-i18n="lblBudget">Budget (₹)</label><span class="cv num" id="budget_v">₹5.00L</span></div><input id="budget" type="number" value="500000" min="0" step="25000"><input id="budget_r" type="range" min="0" max="1500000" step="25000" value="500000"></div>
+        <div class="cbox"><div class="chdr"><label for="capacity" data-i18n="lblCapacity">Capacity</label><span class="cv num" id="capacity_v">91k</span></div><input id="capacity" type="number" value="91000" min="0" step="1000"><input id="capacity_r" type="range" min="50000" max="150000" step="1000" value="91000"></div>
+        <div class="cbox"><div class="chdr"><label for="service" data-i18n="lblService">Service Level</label><span class="cv num" id="service_v">95%</span></div><input id="service" type="number" value="95" min="50" max="99.9" step="0.5"><input id="service_r" type="range" min="50" max="99.9" step="0.5" value="95"></div>
+        <div class="cbox"><div class="chdr"><label for="lead_change" data-i18n="lblLead">Lead Shift</label><span class="cv num" id="lead_change_v">0d</span></div><input id="lead_change" type="number" value="0" min="-2" max="7" step="1"><input id="lead_change_r" type="range" min="-2" max="7" step="1" value="0"></div>
+        <div class="cbox"><div class="chdr"><label for="demand_change" data-i18n="lblDemand">Demand Change</label><span class="cv num" id="demand_change_v">0%</span></div><input id="demand_change" type="number" value="0" min="-50" max="100" step="5"><input id="demand_change_r" type="range" min="-50" max="100" step="5" value="0"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: OVERVIEW -->
+    <section class="view act" id="v-overview">
+      <div class="kg">
+        <div class="kpi">
+          <div class="kt"><span class="kl" data-i18n="kpiSpend">Recommended Spend</span><span class="ki"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"/></svg></span></div>
+          <div class="kvv num" id="kSpend"><div class="sk" style="width:130px"></div></div>
+          <div class="pr"><span id="sBar" style="width:0%;background:linear-gradient(90deg,var(--ac2),var(--ac))"></span></div>
+          <div class="km" id="kSpendM">Calculating budget utilization…</div>
+        </div>
+        <div class="kpi k2">
+          <div class="kt"><span class="kl" data-i18n="kpiFill">Forecast Fill Rate</span><span class="ki"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg></span></div>
+          <div class="kvv num" id="kFill"><div class="sk" style="width:105px"></div></div>
+          <div class="km" id="kFillM">vs traditional baseline</div>
+        </div>
+        <div class="kpi k3">
+          <div class="kt"><span class="kl" data-i18n="kpiSaved">Lost Profit Avoided</span><span class="ki"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span></div>
+          <div class="kvv num" id="kSave"><div class="sk" style="width:118px"></div></div>
+          <div class="km" id="kSaveM">margin protected</div>
+        </div>
+        <div class="kpi k4">
+          <div class="kt"><span class="kl" data-i18n="kpiRisk">Inventory Risk Mix</span><span class="ki"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg></span></div>
+          <div class="kvv num" id="kRisk"><div class="sk" style="width:90px"></div></div>
+          <div class="pr" id="rMixBar"></div>
+          <div class="rchips" id="rMixChips"></div>
+        </div>
+      </div>
+
+      <div class="g2">
+        <!-- Optimized vs Traditional Matrix + Bars -->
+        <div class="card">
+          <div class="ch">
+            <div><h2 class="ctit" data-i18n="compTitle">Optimized Plan vs Traditional Baseline</h2><p class="csub" data-i18n="compSub">Spend, units, fill rate &amp; lost profit across forecast and 28-day actual backtest.</p></div>
+            <button class="b sm gh" data-go="model" data-i18n="accuracyLink">Accuracy →</button>
+          </div>
+          <div class="tw" id="ovEcon" style="margin-bottom:14px"><div class="emp">Running optimizer…</div></div>
+          <div id="impC"></div>
+          <div class="lg"><span><i class="ld" style="background:var(--ac)"></i>Optimized (MILP)</span><span><i class="ld" style="background:var(--ink3);opacity:.55"></i>Traditional Baseline</span></div>
+        </div>
+
+        <!-- SKU Spotlight Analytics -->
+        <div class="card">
+          <div class="ch">
+            <div><h2 class="ctit" id="spTit">SKU Intelligence Spotlight</h2><p class="csub" id="spSub">Peak demand, stockout timing &amp; replenishment curve.</p></div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <span id="spBdg"></span>
+              <select id="spSel" aria-label="Choose spotlight SKU" style="max-width:155px;padding:4px 8px;font-size:11.5px"></select>
+            </div>
+          </div>
+          <div class="ssg" id="spStats"></div>
+          <div class="swrap" id="spW" style="background:var(--sf2);border:1px solid var(--ln);border-radius:10px;padding:10px 8px 6px">
+            <div class="tip" id="spTip"></div>
+            <div id="spSvg"><div class="emp">Loading forecast…</div></div>
+          </div>
+          <div class="lg"><span><i class="ld" style="background:var(--ac)"></i>Daily demand</span><span><i class="lds"></i>Avg/day</span><span><i class="ll"></i>Current stock</span><span><i class="ll" style="border-color:var(--pur);border-top-style:dashed"></i>Stock + Order</span></div>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="ch">
+            <div><h2 class="ctit" data-i18n="alertsTitle">Priority Stockout Alerts</h2><p class="csub" data-i18n="alertsSub">Earliest projected runouts before replenishment arrives. Click to inspect.</p></div>
+            <button class="b sm gh" id="seeStk" data-i18n="allStockouts">All stockouts →</button>
+          </div>
+          <div class="ul" id="urgL"><div class="emp">Loading alerts…</div></div>
+        </div>
+        <div class="card">
+          <div class="ch"><div><h2 class="ctit" data-i18n="riskSpendTitle">Portfolio Risk &amp; Spend Allocation</h2><p class="csub" data-i18n="riskSpendSub">Interactive risk mix plus spend by supplier and category.</p></div></div>
+          <div class="dg" style="margin-bottom:16px">
+            <div class="swrap" id="dnC" style="max-width:150px;margin:0 auto"></div>
+            <div class="dleg" id="dnL"></div>
+          </div>
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:6px">Spend by Supplier</div>
+          <div class="hbl" id="supB" style="margin-bottom:14px"></div>
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:6px">Spend by Category</div>
+          <div class="hbl" id="catB"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: FORECASTS -->
+    <section class="view" id="v-forecasts">
+      <div class="gfc">
+        <div class="card">
+          <div class="ch" style="margin-bottom:6px"><div><h2 class="ctit">Select SKU</h2><p class="csub">Sorted by urgency &amp; order cost</p></div></div>
+          <input type="search" id="fcQ" placeholder="Find product…" style="width:100%">
+          <div class="skul" id="skuL"></div>
+        </div>
+        <div class="card">
+          <div class="ch">
+            <div><h2 class="ctit" id="fcT" style="font-size:17px">28-Day Forecast &amp; Depletion</h2><p class="csub" id="fcS">Select a SKU to inspect daily demand and stockout timing.</p></div>
+            <div style="display:flex;gap:7px;align-items:center"><span id="fcB"></span><button class="b sm" id="fcTog">Hide Post-Order</button></div>
+          </div>
+          <div class="ssg" id="fcSt"></div>
+          <div class="card" style="background:var(--sf2);box-shadow:none;padding:12px 10px 8px">
+            <div class="swrap" id="fcW"><div class="tip" id="fcTip"></div><div id="fcSvg"><div class="emp">Loading…</div></div></div>
+            <div class="lg"><span><i class="ld" style="background:var(--ac)"></i>Daily demand</span><span><i class="ld" style="background:var(--em)"></i>Peak day</span><span><i class="lds"></i>Avg demand</span><span><i class="ll"></i>Current stock</span><span id="lgPo"><i class="ll" style="border-color:var(--pur);border-top-style:dashed"></i>Stock + Order</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: ORDERS -->
+    <section class="view" id="v-orders">
+      <div class="card">
+        <div class="ch">
+          <div><h2 class="ctit">Full Replenishment Order Plan</h2><p class="csub" id="oCnt">Click headers to sort, or click any row for deep-dive.</p></div>
+          <button class="b sm" onclick="window.print()">Print PO</button>
+        </div>
+        <div class="tbar">
+          <div class="pls" id="rPls"></div>
+          <div class="fr">
+            <select id="cFil"><option value="">All categories</option></select>
+            <select id="sFil"><option value="">All suppliers</option></select>
+            <input id="qIn" type="search" placeholder="Search SKU…">
+            <span class="kbd" style="align-self:center">/</span>
+          </div>
+        </div>
+        <div class="tw ts" id="oTbl"><div class="emp">Loading…</div></div>
+      </div>
+    </section>
+
+    <!-- VIEW: SCENARIOS -->
+    <section class="view" id="v-scenarios">
+      <div class="card" style="margin-bottom:15px">
+        <div class="ch">
+          <div><h2 class="ctit">What-If Scenario Studio</h2><p class="csub">Save snapshots above (or press <span class="kbd">Ctrl+S</span>) to compare strategies side by side.</p></div>
+          <button class="b sm gh" id="clrSc">Clear all</button>
+        </div>
+        <div id="scBox"><div class="emp">No scenarios saved yet.</div></div>
+      </div>
+      <div class="card" id="scChCard" style="display:none">
+        <div class="ch"><div><h2 class="ctit">Fill Rate vs Lost Profit Comparison</h2><p class="csub">Evaluate efficiency trade-offs across saved runs.</p></div></div>
+        <div id="scCh"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: MODEL & BACKTEST -->
+    <section class="view" id="v-model">
+      <div class="g2e">
+        <div class="card">
+          <div class="ch"><div><h2 class="ctit">28-Day Holdout Forecast Accuracy</h2><p class="csub">Lower is better. Poisson HistGradientBoosting vs Seasonal Naive.</p></div></div>
+          <div id="accC"></div>
+          <div class="lg"><span><i class="ld" style="background:var(--ac)"></i>NEXSTOCK Model</span><span><i class="ld" style="background:var(--ink3);opacity:.55"></i>Seasonal Naive</span></div>
+        </div>
+        <div class="card">
+          <div class="ch"><div><h2 class="ctit">Forecast &amp; Backtest Economics</h2><p class="csub">Evaluated on predicted demand and actual holdout sales.</p></div></div>
+          <div class="tw" id="econT"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div><h2 class="ctit">Methodology &amp; Known Limitations</h2><p class="csub">End-to-end architecture, safety-stock formula, and solver formulation.</p></div></div>
+        <div class="kvg" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">
+          <div class="kvb"><div class="k">Forecasting Model</div><div class="v" style="font-size:12.5px;font-weight:600;color:var(--ink2)">HistGradientBoostingRegressor (Poisson loss, 200 trees, lr 0.06) on product ID, weekday, seasonality, trend, promo, shifted lag-7 &amp; lag-28.</div></div>
+          <div class="kvb"><div class="k">Safety Stock</div><div class="v" style="font-size:12.5px;font-weight:600;color:var(--ink2)">SS = z(service level) × holdout residual std × √(lead time + 7-day review).</div></div>
+          <div class="kvb"><div class="k">MILP Optimizer</div><div class="v" style="font-size:12.5px;font-weight:600;color:var(--ink2)">Google OR-Tools SCIP integer program maximizing margin covered (safety weighted 0.3×) within budget &amp; free warehouse volume.</div></div>
+          <div class="kvb"><div class="k">Scope &amp; Next Steps</div><div class="v" style="font-size:12.5px;font-weight:600;color:var(--ink2)">Synthetic data, 1 supplier/SKU, no open POs/expiry/holding cost. Next: CSV upload, real retail data (M5), PostgreSQL.</div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+</div>
+
+<!-- SKU Detail Drawer -->
+<div class="dbg" id="dbg"></div>
+<aside class="drw" id="drw" aria-label="SKU details">
+  <div class="drw-h">
+    <div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0;font-size:17px" id="dN">SKU</h2><span id="dB"></span></div><p style="margin:3px 0 0;font-size:12px;color:var(--ink3)" id="dS"></p></div>
+    <button class="b ic gh" id="dX" aria-label="Close"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="drw-b" id="dBody"></div>
+  <div class="drw-f"><button class="b" id="dCopy">Copy summary</button><button class="b pri" id="dGo">Open in Forecasts →</button></div>
+</aside>
+<div class="toast" id="tst" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id),ids=['budget','capacity','service','lead_change','demand_change'];
+const money=v=>'₹'+Math.round(v).toLocaleString('en-IN');
+const mS=v=>{const a=Math.abs(v),s=v<0?'−':'';return a>=1e5?s+'₹'+(a/1e5).toFixed(2)+'L':a>=1e3?s+'₹'+(a/1e3).toFixed(1)+'k':s+'₹'+Math.round(a)};
+const fN=v=>Math.round(v).toLocaleString('en-IN');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PR={default:{budget:500000,capacity:91000,service:95,lead_change:0,demand_change:0},tight:{budget:200000,capacity:91000,service:90,lead_change:0,demand_change:0},peak:{budget:750000,capacity:110000,service:97,lead_change:0,demand_change:30},delay:{budget:600000,capacity:95000,service:95,lead_change:4,demand_change:0},high:{budget:900000,capacity:120000,service:99,lead_change:0,demand_change:0}};
+const VM={overview:['OVERVIEW','Executive Overview'],forecasts:['FORECASTS','Forecast Explorer'],orders:['ORDER PLAN','Replenishment Order Plan'],scenarios:['SCENARIOS','What-If Scenario Studio'],model:['MODEL','Model & Backtest']};
+const RC={Stockout:'var(--bad)',Reorder:'var(--wrn)',Overstock:'var(--inf)',Healthy:'var(--em)'};
+let D=null,tm=null,seq=0,vAct='overview',selI=null,drwI=null,showPo=true,rFil='',sKey='cost',sDir=-1,saved=[],tT=null,prevK={spend:0,fill:0,save:0};
+try{saved=JSON.parse(localStorage.getItem('nexstock-sc')||'[]')}catch{saved=[]}
+function toast(m){const e=$('tst');e.textContent=m;e.classList.add('sh');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('sh'),2200)}
+function animNum(el,from,to,fmt,ms=360){const t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+
+// Dark-first theme init
+const thInit=localStorage.getItem('nexstock-th')||'dark';
+document.documentElement.setAttribute('data-theme',thInit);
+function thIc(){const d=document.documentElement.getAttribute('data-theme')==='dark';$('thIc').innerHTML=d?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>':'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'}
+thIc();
+$('thBtn').onclick=()=>{const n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);localStorage.setItem('nexstock-th',n);thIc();if(D)renderAll()};
+
+// Sidebar collapse & navigation
+$('colBtn').onclick=()=>{$('sb').classList.toggle('col');$('main').classList.toggle('col')};
+$('mobBtn').onclick=()=>$('sb').classList.toggle('op');
+function setV(v){vAct=v;document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('act',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('act',s.id==='v-'+v));$('pCr').textContent=VM[v][0];$('pT').textContent=VM[v][1];$('sb').classList.remove('op');if(D){if(v==='forecasts')rFc();if(v==='scenarios')rSc();if(v==='model')rMod();if(v==='orders')rOrd()}}
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>setV(b.dataset.v));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>setV(b.dataset.go));
+
+function covD(st,fc){let r=st;for(let i=0;i<fc.length;i++){if(r<fc[i])return+(i+(fc[i]>0?r/fc[i]:0)).toFixed(1);r-=fc[i]}return+(fc.length+r/((fc.reduce((a,b)=>a+b,0)/fc.length)||1)).toFixed(0)}
+function setSt(c,t){$('st').className='sp '+c;$('stT').textContent=t}
+function showE(m){const e=$('err');e.textContent=m||'';e.classList.toggle('sh',!!m)}
+function updL(){const b=+$('budget').value||0,c=+$('capacity').value||0,l=+$('lead_change').value||0,d=+$('demand_change').value||0;$('budget_v').textContent=mS(b);$('capacity_v').textContent=c>=1000?(c/1000).toFixed(0)+'k':c;$('service_v').textContent=(+$('service').value||0)+'%';$('lead_change_v').textContent=(l>0?'+':'')+l+'d';$('demand_change_v').textContent=(d>0?'+':'')+d+'%'}
+updL();
+function syncS(){ids.forEach(i=>{const r=$(i+'_r'),v=+$(i).value;if(r)r.value=Math.min(+r.max,Math.max(+r.min,isNaN(v)?0:v))});updL()}
+
+async function run(){
+  const n=++seq;setSt('load',tr('solving'));showE('');
+  const body=Object.fromEntries(ids.map(i=>[i,Number($(i).value)]));
+  if(body.budget<0||body.capacity<0||body.service<50||body.service>99.9||body.lead_change<-2||body.lead_change>7||body.demand_change<-50||body.demand_change>100){
+    setSt('err',tr('invalid'));showE(tr('rangeErr'));return;
+  }
+  try{
+    const r=await apiFetch('/api/optimize',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(r.status===401){lockUI();return}
+    if(n!==seq)return;
+    if(!r.ok){setSt('err',tr('errLbl'));showE('API HTTP '+r.status);return}
+    D=await r.json();D.input=body;
+    D.rows.forEach((x,i)=>{x._i=i;x.cat=String(x.name).split(' ')[0];x.cov=covD(x.stock,x.forecast);x.covP=covD(x.stock+x.order,x.forecast)});
+    $('savBtn').disabled=false;$('expBtn').disabled=false;setSt('',tr('ready'));
+    popDD();
+    if(selI===null){const t=[...D.rows].sort((a,b)=>(a.risk==='Stockout'?0:1)-(b.risk==='Stockout'?0:1)||b.cost-a.cost)[0];selI=t?t._i:0}
+    renderAll();
+  }catch(e){if(n!==seq)return;setSt('err',tr('offline'));showE(tr('offlineErr'))}
+}
+
+function popDD(){
+  const s=$('sFil'),c=$('cFil'),sp=$('spSel');
+  const sv=s.value,cv=c.value;
+  const ss=[...new Set(D.rows.map(x=>x.supplier))].sort(),cs=[...new Set(D.rows.map(x=>x.cat))].sort();
+  s.innerHTML='<option value="">All suppliers</option>'+ss.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+  c.innerHTML='<option value="">All categories</option>'+cs.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+  if(ss.includes(sv))s.value=sv;if(cs.includes(cv))c.value=cv;
+  const sorted=[...D.rows].sort((a,b)=>(a.risk==='Stockout'?0:1)-(b.risk==='Stockout'?0:1)||b.cost-a.cost);
+  sp.innerHTML=sorted.map(x=>`<option value="${x._i}">${esc(x.name)} (${x.risk})</option>`).join('');
+  if(selI!==null)sp.value=String(selI);
+}
+$('spSel').onchange=()=>{selI=+$('spSel').value;rSpot();rFc()};
+
+function renderAll(){
+  $('nUrg').textContent=D.rows.filter(x=>x.risk==='Stockout').length;
+  $('nSc').textContent=saved.length;
+  rKPI();rOvComp();rSpot();rDon();rUrg();rBrk();rRP();rOrd();rFc();rSc();rMod();
+}
+
+function rKPI(){
+  const o=D.optimized,b=D.traditional,p=Math.min(100,Math.max(0,o.spend/(D.input.budget||1)*100));
+  animNum($('kSpend'),prevK.spend,o.spend,money);
+  $('sBar').style.width=p.toFixed(1)+'%';
+  $('kSpendM').innerHTML=`<span class="num">${fN(o.units)} units</span> · ${p.toFixed(1)}% of ${mS(D.input.budget)}`;
+  const fd=o.fill_rate-b.fill_rate;
+  animNum($('kFill'),prevK.fill,o.fill_rate,v=>v.toFixed(2)+'%');
+  $('kFillM').innerHTML=`<span class="dl ${fd>0?'pos':fd<0?'neg':'neu'}">${fd>=0?'+':''}${fd.toFixed(2)} pp</span> vs ${b.fill_rate.toFixed(2)}% baseline`;
+  const sv=b.lost_profit-o.lost_profit;
+  animNum($('kSave'),prevK.save,sv,v=>v>=0?money(v):'−'+money(-v));
+  $('kSaveM').innerHTML=`<span class="dl ${sv>=0?'pos':'neg'}">${sv>=0?'Protected':'Gap'}</span> · remaining ${mS(o.lost_profit)}`;
+  prevK={spend:o.spend,fill:o.fill_rate,save:sv};
+
+  const c={Stockout:0,Reorder:0,Overstock:0,Healthy:0};D.rows.forEach(x=>c[x.risk]++);
+  const tot=D.rows.length||1;
+  $('kRisk').textContent=`${c.Stockout} Urgent`;
+  $('rMixBar').innerHTML=['Stockout','Reorder','Overstock','Healthy'].map(k=>`<span style="width:${c[k]/tot*100}%;background:${RC[k]}" title="${k}: ${c[k]}"></span>`).join('');
+  $('rMixChips').innerHTML=['Stockout','Reorder','Overstock','Healthy'].map(k=>`<button class="rc ${k}" data-rc="${k}">${k} ${c[k]}</button>`).join('');
+  $('rMixChips').onclick=e=>{const t=e.target.closest('[data-rc]');if(!t)return;rFil=t.dataset.rc;setV('orders');rRP();rOrd()};
+}
+
+function rOvComp(){
+  const row=(l,o,opt)=>`<tr class="${opt?'opt-r':''}"><td>${opt?'<strong>'+l+'</strong>':l}</td><td class="r num">${money(o.spend)}</td><td class="r num">${fN(o.units)}</td><td class="r num"><span class="cb"><span style="width:${Math.min(100,o.fill_rate)}%;background:${opt?'var(--ac)':'var(--ink3)'}"></span></span>${o.fill_rate.toFixed(2)}%</td><td class="r num">${money(o.lost_profit)}</td></tr>`;
+  $('ovEcon').innerHTML=`<table><thead><tr><th>Plan</th><th class="r">Spend</th><th class="r">Units</th><th class="r">Fill Rate</th><th class="r">Lost Profit</th></tr></thead><tbody>${row('Optimized (Forecast)',D.optimized,true)}${row('Traditional (Forecast)',D.traditional,false)}${row('Optimized (Backtest)',D.backtest.optimized,true)}${row('Traditional (Backtest)',D.backtest.traditional,false)}</tbody></table>`;
+  const mLP=Math.max(1,D.optimized.lost_profit,D.traditional.lost_profit,D.backtest.optimized.lost_profit,D.backtest.traditional.lost_profit);
+  const its=[{l:'Fill Rate · Forecast',o:D.optimized.fill_rate,b:D.traditional.fill_rate,m:100,f:v=>v.toFixed(2)+'%'},{l:'Lost Profit · Forecast',o:D.optimized.lost_profit,b:D.traditional.lost_profit,m:mLP,f:mS},{l:'Lost Profit · Backtest',o:D.backtest.optimized.lost_profit,b:D.backtest.traditional.lost_profit,m:mLP,f:mS}];
+  $('impC').innerHTML=its.map(it=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-bottom:4px"><span>${it.l}</span><span class="num" style="color:var(--ac)">${it.f(it.o)} <span style="color:var(--ink3);font-weight:500">vs ${it.f(it.b)}</span></span></div><div class="hbtr" style="margin-bottom:3px"><div class="hbs" style="width:${Math.max(2,it.o/it.m*100)}%;background:linear-gradient(90deg,var(--ac2),var(--ac))"></div></div><div class="hbtr" style="height:6px"><div class="hbs" style="width:${Math.max(2,it.b/it.m*100)}%;background:var(--ink3);opacity:.5"></div></div></div>`).join('');
+}
+
+function rSpot(){
+  const x=D.rows[selI]||D.rows[0];if(!x)return;
+  const s28=x.forecast.reduce((a,b)=>a+b,0),pk=Math.max(...x.forecast);
+  $('spTit').textContent=x.name;
+  $('spSub').textContent=`${x.supplier} · Lead ${x.lead}d · 28d demand ${fN(s28)}u`;
+  $('spBdg').innerHTML=`<span class="bdg ${x.risk}">${x.risk}</span>`;
+  $('spSel').value=String(x._i);
+  $('spStats').innerHTML=`<div class="ssb"><div class="k">Stock</div><div class="v num">${fN(x.stock)}</div></div><div class="ssb"><div class="k">Order</div><div class="v num" style="color:var(--ac)">${fN(x.order)}</div></div><div class="ssb"><div class="k">Cost</div><div class="v num">${mS(x.cost)}</div></div><div class="ssb"><div class="k">Peak / Avg</div><div class="v num">${pk.toFixed(0)}/${(s28/28).toFixed(0)}</div></div>`;
+  $('spSvg').innerHTML=fSvg(x,{post:true,w:500,h:195});
+}
+$('spSvg').addEventListener('mousemove',e=>{const b=e.target.closest('.fb'),t=$('spTip');if(!b){t.style.opacity=0;return}const rc=$('spW').getBoundingClientRect();t.innerHTML=`D${b.dataset.d}: <b>${b.dataset.v}</b> demand · Stock ${b.dataset.c} → ${b.dataset.p}`;t.style.left=Math.min(rc.width-88,Math.max(88,e.clientX-rc.left))+'px';t.style.top=(e.clientY-rc.top)+'px';t.style.opacity=1});
+$('spSvg').addEventListener('mouseleave',()=>$('spTip').style.opacity=0);
+
+function rDon(){
+  const ord=['Stockout','Reorder','Overstock','Healthy'],cs={Stockout:0,Reorder:0,Overstock:0,Healthy:0};D.rows.forEach(x=>cs[x.risk]++);
+  const tot=D.rows.length||1,r=54,cx=75,cy=75,ci=2*Math.PI*r;let off=0;
+  const sg=ord.map(k=>{const l=cs[k]/tot*ci,s=cs[k]?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${RC[k]}" stroke-width="18" stroke-dasharray="${l.toFixed(2)} ${(ci-l).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" style="cursor:pointer" data-dk="${k}"/>`:'';off+=l;return s}).join('');
+  $('dnC').innerHTML=`<svg viewBox="0 0 150 150"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--sf3)" stroke-width="18"/>${sg}<text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)">${tot}</text><text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink3)">SKUs</text></svg>`;
+  $('dnL').innerHTML=ord.map(k=>`<div class="drow" data-dk="${k}"><span style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:12px"><i class="ld" style="background:${RC[k]};border-radius:99px"></i>${k}</span><span class="num" style="font-size:12px;color:var(--ink2)"><strong>${cs[k]}</strong> (${(cs[k]/tot*100).toFixed(0)}%)</span></div>`).join('');
+  const jmp=e=>{const t=e.target.closest('[data-dk]');if(!t)return;rFil=t.dataset.dk;setV('orders');rRP();rOrd()};
+  $('dnC').onclick=jmp;$('dnL').onclick=jmp;
+}
+
+function rUrg(){
+  const l=D.rows.filter(x=>x.risk==='Stockout').sort((a,b)=>a.cov-b.cov||b.cost-a.cost).slice(0,7);
+  $('urgL').innerHTML=l.length?l.map(x=>`<div class="ui" data-op="${x._i}"><div><div style="font-weight:700;font-size:12.5px">${esc(x.name)} <span class="cat">${esc(x.cat)}</span></div><div style="font-size:11px;color:var(--ink3)">${esc(x.supplier)} · Lead ${x.lead}d · Stock ${fN(x.stock)}</div></div><div style="text-align:right"><div class="num" style="font-size:11.5px;font-weight:750;color:var(--bad)">Out ~${x.cov}d</div><div class="num" style="font-size:11px;color:var(--ink2)">Order ${fN(x.order)} (${mS(x.cost)})</div></div></div>`).join(''):'<div class="emp" style="color:var(--em)">No urgent stockout risks!</div>';
+  $('urgL').onclick=e=>{const t=e.target.closest('[data-op]');if(t)openD(+t.dataset.op)};
+}
+$('seeStk').onclick=()=>{rFil='Stockout';setV('orders')};
+
+function rBrk(){
+  const ts=Math.max(1,D.optimized.spend),mk=k=>{const m={};D.rows.forEach(x=>{const v=x[k];if(!m[v])m[v]={s:0,u:0,g:0};m[v].s+=x.cost;m[v].u+=x.order;if(x.risk==='Stockout')m[v].g++});return Object.entries(m).sort((a,b)=>b[1].s-a[1].s)};
+  const db=(id,es,col)=>$(id).innerHTML=es.map(([k,v])=>`<div class="hbi"><div class="hbt"><strong>${esc(k)}</strong><span class="num" style="color:var(--ink2)">${mS(v.s)} · ${fN(v.u)}u${v.g?` · <b style="color:var(--bad)">${v.g} urg</b>`:''}</span></div><div class="hbtr"><div class="hbs" style="width:${Math.max(v.s/ts*100,v.s>0?2:0)}%;background:${col}"></div></div></div>`).join('');
+  db('supB',mk('supplier'),'linear-gradient(90deg,var(--ac2),var(--ac))');db('catB',mk('cat'),'var(--inf)');
+}
+
+function rRP(){const cs={'':D.rows.length,Stockout:0,Reorder:0,Overstock:0,Healthy:0};D.rows.forEach(x=>cs[x.risk]++);$('rPls').innerHTML=[['','All'],['Stockout','Stockout'],['Reorder','Reorder'],['Overstock','Overstock'],['Healthy','Healthy']].map(([k,l])=>`<button class="pl ${rFil===k?'act':''}" data-rf="${k}">${l} (${cs[k]})</button>`).join('')}
+$('rPls').onclick=e=>{const b=e.target.closest('[data-rf]');if(!b||!D)return;rFil=b.dataset.rf;rRP();rOrd()};
+$('cFil').onchange=()=>D&&rOrd();$('sFil').onchange=()=>D&&rOrd();$('qIn').oninput=()=>D&&rOrd();
+function fRows(){const q=$('qIn').value.trim().toLowerCase(),s=$('sFil').value,c=$('cFil').value;return D.rows.filter(x=>(!rFil||x.risk===rFil)&&(!s||x.supplier===s)&&(!c||x.cat===c)&&(!q||x.name.toLowerCase().includes(q)||x.supplier.toLowerCase().includes(q)||x.cat.toLowerCase().includes(q))).sort((a,b)=>typeof a[sKey]==='string'?a[sKey].localeCompare(b[sKey])*sDir:(a[sKey]-b[sKey])*sDir)}
+function rOrd(){
+  const rs=fRows(),tc=rs.reduce((a,x)=>a+x.cost,0);
+  $('oCnt').textContent=`Showing ${rs.length} of ${D.rows.length} SKUs · Total value ${money(tc)} · Click any row for deep-dive.`;
+  const cols=[['name','SKU',''],['risk','Status',''],['stock','Stock','r'],['cov','Coverage','r'],['week','Next 7d','r'],['safety','Safety','r'],['reorder_point','ROP','r'],['order','Order','r'],['cost','Cost','r'],['supplier','Supplier',''],['lead','Lead','r']];
+  const ar=k=>sKey===k?(sDir>0?' ▲':' ▼'):'';
+  if(!rs.length){$('oTbl').innerHTML='<div class="emp">No matching SKUs.</div>';return}
+  $('oTbl').innerHTML=`<table><thead><tr>${cols.map(([k,l,a])=>`<th class="s ${a}" data-k="${k}">${l}${ar(k)}</th>`).join('')}</tr></thead><tbody>${rs.map(x=>{const cp=Math.min(100,x.cov/28*100),cc=x.cov<x.lead?'var(--bad)':x.cov<x.lead+7?'var(--wrn)':'var(--em)';return`<tr class="dr ${x._i===drwI?'sel':''}" data-i="${x._i}"><td><strong>${esc(x.name)}</strong> <span class="cat">${esc(x.cat)}</span></td><td><span class="bdg ${x.risk}">${x.risk}</span></td><td class="r num">${fN(x.stock)}</td><td class="r num"><span class="cb"><span style="width:${cp}%;background:${cc}"></span></span>${x.cov>=28?'28+d':x.cov+'d'}</td><td class="r num">${fN(x.week)}</td><td class="r num">${fN(x.safety)}</td><td class="r num">${fN(x.reorder_point)}</td><td class="r num"><strong>${fN(x.order)}</strong></td><td class="r num">${money(x.cost)}</td><td>${esc(x.supplier)}</td><td class="r num">${x.lead}d</td></tr>`}).join('')}</tbody></table>`;
+}
+$('oTbl').onclick=e=>{const th=e.target.closest('th[data-k]');if(th&&D){const k=th.dataset.k;if(sKey===k)sDir*=-1;else{sKey=k;sDir=['name','supplier','risk','cov'].includes(k)?1:-1}rOrd();return}const tr=e.target.closest('tr[data-i]');if(tr)openD(+tr.dataset.i)};
+
+function fSvg(x,op={}){
+  const fc=x.forecast,W=op.w||670,H=op.h||260,pL=36,pR=40,pT=15,pB=22,pW=W-pL-pR,pH=H-pT-pB,mxD=Math.max(1,...fc),av=fc.reduce((a,b)=>a+b,0)/fc.length,pk=Math.max(...fc),yD=v=>pT+pH-(v/(mxD*1.16))*pH;
+  const cur=[],po=[];let r1=x.stock,r2=x.stock+x.order;fc.forEach(v=>{cur.push(Math.max(0,r1));r1-=v;po.push(Math.max(0,r2));r2-=v});
+  const mxS=Math.max(1,x.stock,op.post?x.stock+x.order:0,...cur),yS=v=>pT+pH-(v/(mxS*1.1))*pH,st=pW/fc.length,bw=Math.max(3.5,st-3.5);
+  const gr=[0,.5,1].map(f=>{const y=yD(f*mxD);return`<line x1="${pL}" y1="${y}" x2="${W-pR}" y2="${y}" stroke="var(--ln)" stroke-width="1"/><text x="${pL-5}" y="${y+3.5}" text-anchor="end" font-size="9.5" fill="var(--ink3)">${Math.round(f*mxD)}</text><text x="${W-pR+5}" y="${y+3.5}" font-size="9.5" fill="var(--inf)">${fN(f*mxS)}</text>`}).join('');
+  const br=fc.map((v,i)=>{const bx=pL+i*st+(st-bw)/2,by=yD(v),bh=Math.max(1,pT+pH-by),lb=(i===0||i===6||i===13||i===20||i===27)?`<text x="${bx+bw/2}" y="${H-5}" text-anchor="middle" font-size="9.5" fill="var(--ink3)">D${i+1}</text>`:'';return`<rect class="fb" data-d="${i+1}" data-v="${v}" data-c="${Math.round(cur[i])}" data-p="${Math.round(po[i])}" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2.5" fill="${v===pk?'var(--em)':'var(--ac)'}" opacity="${v===pk?1:.76}" style="cursor:crosshair"/>${lb}`}).join('');
+  const pts=a=>a.map((v,i)=>`${(pL+i*st+st/2).toFixed(1)},${yS(v).toFixed(1)}`).join(' '),sx=x.cov<28?pL+Math.min(27.5,x.cov)*st:null;
+  return`<svg viewBox="0 0 ${W} ${H}">${gr}${br}<line x1="${pL}" y1="${yD(av).toFixed(1)}" x2="${W-pR}" y2="${yD(av).toFixed(1)}" stroke="var(--wrn)" stroke-width="1.5" stroke-dasharray="4 4"/><polyline points="${pts(cur)}" fill="none" stroke="var(--inf)" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>${op.post?`<polyline points="${pts(po)}" fill="none" stroke="var(--pur)" stroke-width="1.9" stroke-dasharray="5 3" stroke-linejoin="round" stroke-linecap="round"/>`:''}${sx!==null?`<line x1="${sx.toFixed(1)}" y1="${pT}" x2="${sx.toFixed(1)}" y2="${pT+pH}" stroke="var(--bad)" stroke-width="1.4" stroke-dasharray="3 3"/><text x="${Math.min(W-pR-4,Math.max(pL+4,sx)).toFixed(1)}" y="${pT+10}" text-anchor="${sx>W*.7?'end':'start'}" font-size="9.5" font-weight="700" fill="var(--bad)">Out D${Math.ceil(x.cov)}</text>`:''}</svg>`;
+}
+
+function rSkuL(){
+  const q=$('fcQ').value.trim().toLowerCase(),l=[...D.rows].filter(x=>!q||x.name.toLowerCase().includes(q)||x.supplier.toLowerCase().includes(q)).sort((a,b)=>(a.risk==='Stockout'?0:a.risk==='Reorder'?1:2)-(b.risk==='Stockout'?0:b.risk==='Reorder'?1:2)||b.cost-a.cost);
+  $('skuL').innerHTML=l.map(x=>`<button class="skuo ${x._i===selI?'act':''}" data-si="${x._i}"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700"><span>${esc(x.name)}</span><span class="bdg ${x.risk}" style="font-size:9.5px;padding:1px 6px">${x.risk}</span></div><div class="num" style="font-size:10.5px;color:var(--ink3);margin-top:2px;display:flex;justify-content:space-between"><span>${esc(x.supplier)}</span><span>Cov ${x.cov>=28?'28+':x.cov}d</span></div></button>`).join('');
+}
+$('skuL').onclick=e=>{const b=e.target.closest('[data-si]');if(b){selI=+b.dataset.si;rSpot();rFc()}};
+$('fcQ').oninput=()=>D&&rSkuL();
+$('fcTog').onclick=()=>{showPo=!showPo;$('fcTog').textContent=showPo?'Hide Post-Order':'Show Post-Order';$('lgPo').style.display=showPo?'inline-flex':'none';if(D)rFc()};
+function rFc(){
+  if(!D)return;rSkuL();const x=D.rows[selI]||D.rows[0];if(!x)return;const s28=x.forecast.reduce((a,b)=>a+b,0);
+  $('fcT').textContent=x.name;$('fcS').textContent=`${x.cat} · ${x.supplier} · Lead ${x.lead}d · 28d demand ${fN(s28)}u`;$('fcB').innerHTML=`<span class="bdg ${x.risk}">${x.risk}</span>`;
+  $('fcSt').innerHTML=`<div class="ssb"><div class="k">Stock on Hand</div><div class="v num">${fN(x.stock)}</div><div class="s">Covers ${x.cov>=28?'28+d':'~'+x.cov+'d'}</div></div><div class="ssb"><div class="k">Order Qty</div><div class="v num" style="color:var(--ac)">${fN(x.order)}</div><div class="s">Post: ${x.covP>=28?'28+d':'~'+x.covP+'d'}</div></div><div class="ssb"><div class="k">Order Cost</div><div class="v num">${money(x.cost)}</div><div class="s">Need ${fN(x.need)}u</div></div><div class="ssb"><div class="k">ROP / Safety</div><div class="v num">${fN(x.reorder_point)}</div><div class="s">Safety ${fN(x.safety)} · ${(s28/28).toFixed(1)}/d</div></div>`;
+  $('fcSvg').innerHTML=fSvg(x,{post:showPo,w:670,h:265});
+}
+$('fcSvg').addEventListener('mousemove',e=>{const b=e.target.closest('.fb'),t=$('fcTip');if(!b){t.style.opacity=0;return}const rc=$('fcW').getBoundingClientRect();t.innerHTML=`D${b.dataset.d}: <b>${b.dataset.v}</b> demand · Stock ${b.dataset.c}${showPo?' → '+b.dataset.p:''}`;t.style.left=Math.min(rc.width-90,Math.max(90,e.clientX-rc.left))+'px';t.style.top=(e.clientY-rc.top)+'px';t.style.opacity=1});
+$('fcSvg').addEventListener('mouseleave',()=>$('fcTip').style.opacity=0);
+
+function pSc(){try{localStorage.setItem('nexstock-sc',JSON.stringify(saved))}catch{}$('nSc').textContent=saved.length}
+function rSc(){
+  $('nSc').textContent=saved.length;
+  if(!saved.length){$('scBox').innerHTML='<div class="emp">No scenarios saved yet. Adjust constraints and click <b>Save Scenario</b>.</div>';$('scChCard').style.display='none';return}
+  const bf=Math.max(...saved.map(s=>s.o.fill_rate));
+  $('scBox').innerHTML=`<div class="scg">${saved.map((s,i)=>`<div class="scc ${s.o.fill_rate===bf?'best':''}"><div style="display:flex;justify-content:space-between;align-items:center"><b>Scenario ${i+1} ${s.o.fill_rate===bf?'<span class="dl pos">Best Fill</span>':''}</b><button class="b sm gh" data-rm="${i}">✕</button></div><div class="kvg num" style="font-size:12px"><div><span style="color:var(--ink3)">Budget</span><br><b>${mS(s.i.budget)}</b></div><div><span style="color:var(--ink3)">Capacity</span><br><b>${fN(s.i.capacity)}</b></div><div><span style="color:var(--ink3)">Svc / Ld / Dem</span><br><b>${s.i.service}% · ${s.i.lead_change>=0?'+':''}${s.i.lead_change}d · ${s.i.demand_change>=0?'+':''}${s.i.demand_change}%</b></div><div><span style="color:var(--ink3)">Spend</span><br><b>${mS(s.o.spend)}</b></div><div><span style="color:var(--ink3)">Fill Rate</span><br><b style="color:var(--ac)">${s.o.fill_rate.toFixed(2)}%</b></div><div><span style="color:var(--ink3)">Lost Profit</span><br><b>${money(s.o.lost_profit)}</b></div></div><button class="b sm" data-ld="${i}">Load into simulator</button></div>`).join('')}</div>`;
+  $('scChCard').style.display='block';const mL=Math.max(1,...saved.map(s=>s.o.lost_profit));
+  $('scCh').innerHTML=`<div class="hbl">${saved.map((s,i)=>`<div class="hbi"><div class="hbt"><b>Scenario ${i+1}</b><span class="num">Fill <b>${s.o.fill_rate.toFixed(2)}%</b> · Lost ${mS(s.o.lost_profit)}</span></div><div style="display:flex;gap:8px"><div class="hbtr" style="flex:1"><div class="hbs" style="width:${s.o.fill_rate}%;background:var(--ac)"></div></div><div class="hbtr" style="flex:1"><div class="hbs" style="width:${s.o.lost_profit/mL*100}%;background:var(--bad);opacity:.78"></div></div></div></div>`).join('')}</div><div class="lg"><span><i class="ld" style="background:var(--ac)"></i>Fill Rate (%)</span><span><i class="ld" style="background:var(--bad)"></i>Lost Profit (lower is better)</span></div>`;
+}
+$('savBtn').onclick=()=>{if(!D)return;saved.push({i:{...D.input},o:{...D.optimized}});pSc();rSc();toast('Saved Scenario '+saved.length)};
+$('scBox').onclick=e=>{const r=e.target.closest('[data-rm]');if(r){saved.splice(+r.dataset.rm,1);pSc();rSc();return}const l=e.target.closest('[data-ld]');if(l){const p=saved[+l.dataset.ld].i;ids.forEach(i=>$(i).value=p[i]);syncS();toast('Scenario loaded');run()}};
+$('clrSc').onclick=()=>{saved=[];pSc();rSc();toast('Scenarios cleared')};
+
+function rMod(){
+  if(!D)return;const m=D.metrics.model,n=D.metrics.seasonal_naive,ms=[['WAPE (%)',m.wape,n.wape,'%'],['MAPE (%)',m.mape,n.mape,'%'],['RMSE (units)',m.rmse,n.rmse,'']];
+  $('accC').innerHTML=ms.map(([l,mv,nv,u])=>{const mx=Math.max(1,mv,nv),im=nv-mv;return`<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:5px"><span>${l}</span><span class="num"><span style="color:var(--ac)">${mv}${u}</span> vs ${nv}${u} <span class="dl ${im>0?'pos':'neu'}">${im>0?'−':'+'}${Math.abs(im).toFixed(2)}${u}</span></span></div><div class="hbtr" style="height:9px;margin-bottom:4px"><div class="hbs" style="width:${mv/mx*100}%;background:linear-gradient(90deg,var(--ac2),var(--ac))"></div></div><div class="hbtr" style="height:6px"><div class="hbs" style="width:${nv/mx*100}%;background:var(--ink3);opacity:.5"></div></div></div>`}).join('');
+  const rw=(l,o,opt)=>`<tr class="${opt?'opt-r':''}"><td>${opt?'<strong>'+l+'</strong>':l}</td><td class="r num">${money(o.spend)}</td><td class="r num">${fN(o.units)}</td><td class="r num">${o.fill_rate.toFixed(2)}%</td><td class="r num">${money(o.lost_profit)}</td></tr>`;
+  $('econT').innerHTML=`<table><thead><tr><th>Plan</th><th class="r">Spend</th><th class="r">Units</th><th class="r">Fill Rate</th><th class="r">Lost Profit</th></tr></thead><tbody>${rw('Optimized (Forecast)',D.optimized,true)}${rw('Traditional (Forecast)',D.traditional,false)}${rw('Optimized (Backtest)',D.backtest.optimized,true)}${rw('Traditional (Backtest)',D.backtest.traditional,false)}</tbody></table>`;
+}
+
+function openD(idx){
+  const x=D.rows[idx];if(!x)return;drwI=idx;
+  $('dN').textContent=x.name;$('dB').innerHTML=`<span class="bdg ${x.risk}">${x.risk}</span>`;$('dS').textContent=`${x.cat} · ${x.supplier} · Lead ${x.lead}d`;
+  const s28=x.forecast.reduce((a,b)=>a+b,0);
+  $('dBody').innerHTML=`<div class="kvg num"><div class="kvb"><div class="k">Stock</div><div class="v">${fN(x.stock)} u</div></div><div class="kvb"><div class="k">Runout</div><div class="v" style="color:${x.cov<x.lead?'var(--bad)':'var(--ink)'}">${x.cov>=28?'28+d':'~'+x.cov+'d'}</div></div><div class="kvb"><div class="k">Order Qty</div><div class="v" style="color:var(--ac)">${fN(x.order)} u</div></div><div class="kvb"><div class="k">Order Cost</div><div class="v">${money(x.cost)}</div></div><div class="kvb"><div class="k">Safety Stock</div><div class="v">${fN(x.safety)} u</div></div><div class="kvb"><div class="k">Reorder Point</div><div class="v">${fN(x.reorder_point)} u</div></div><div class="kvb"><div class="k">Next 7d</div><div class="v">${fN(x.week)} u</div></div><div class="kvb"><div class="k">28d Total</div><div class="v">${fN(s28)} u</div></div></div><div><div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);margin-bottom:8px">28-Day Demand &amp; Depletion</div><div style="background:var(--sf2);border:1px solid var(--ln);border-radius:10px;padding:10px">${fSvg(x,{post:true,w:420,h:195})}</div><div class="lg"><span><i class="ld" style="background:var(--ac)"></i>Demand</span><span><i class="ll"></i>Current stock</span><span><i class="ll" style="border-color:var(--pur);border-top-style:dashed"></i>Stock + Order</span></div></div>`;
+  $('drw').classList.add('op');$('dbg').classList.add('op');rOrd();
+}
+function closeD(){$('drw').classList.remove('op');$('dbg').classList.remove('op')}
+$('dX').onclick=closeD;$('dbg').onclick=closeD;$('dGo').onclick=()=>{if(drwI===null)return;selI=drwI;closeD();setV('forecasts')};
+$('dCopy').onclick=()=>{const x=D.rows[drwI];if(!x)return;navigator.clipboard?.writeText(`${x.name} (${x.risk}) | ${x.supplier} (${x.lead}d) | Stock: ${x.stock} | Order: ${x.order} (${money(x.cost)}) | Safety: ${x.safety} | ROP: ${x.reorder_point}`).then(()=>toast('Copied SKU summary'))};
+
+function sch(){clearTimeout(tm);tm=setTimeout(run,280)}
+ids.forEach(i=>{const inp=$(i),r=$(i+'_r');inp.oninput=()=>{document.querySelectorAll('[data-p]').forEach(b=>b.classList.remove('ap'));if(r)r.value=Math.min(+r.max,Math.max(+r.min,+inp.value||0));updL();sch()};if(r)r.oninput=()=>{document.querySelectorAll('[data-p]').forEach(b=>b.classList.remove('ap'));inp.value=r.value;updL();sch()}});
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-p]').forEach(x=>x.classList.remove('ap'));b.classList.add('ap');const p=PR[b.dataset.p];ids.forEach(i=>$(i).value=p[i]);syncS();toast('Preset: '+b.textContent);run()});
+$('expBtn').onclick=()=>{if(!D)return;const rs=[['SKU','Category','Risk','Supplier','Lead Days','Stock','Coverage Days','Next 7d','Safety','ROP','Need','Order','Cost'].join(',')];fRows().forEach(x=>rs.push([`"${x.name}"`,x.cat,x.risk,`"${x.supplier}"`,x.lead,x.stock,x.cov,x.week,x.safety,x.reorder_point,x.need,x.order,x.cost].join(',')));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rs.join('\n')],{type:'text/csv;charset=utf-8;'}));a.download='nexstock-purchase-order.csv';a.click();URL.revokeObjectURL(a.href);toast('Exported CSV')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&D){e.preventDefault();$('savBtn').click()}if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();if(vAct!=='orders')setV('orders');$('qIn').focus()}});
+// ---- i18n Dictionary (EN, HI, TE, TA) ----
+const I18N={
+  en:{
+    loginTitle:'Sign in to NEXSTOCK AI',
+    loginSub:'Protected workspace. Enter your credentials to access inventory forecasts and optimization data.',
+    username:'Username',password:'Password',signIn:'Sign In',signingIn:'Signing in…',
+    demoHint:'Demo: admin / nexstock2026',autofill:'Autofill',badCreds:'Invalid username or password.',
+    navOverview:'Overview',navForecasts:'Forecasts',navOrders:'Order Plan',navScenarios:'Scenarios',navModel:'Model & Backtest',
+    exportCsv:'Export CSV',saveScenario:'Save Scenario',
+    constraintsTitle:'Optimization Constraints',liveMilp:'Live MILP solver',
+    pDefault:'Default',pTight:'Tight Budget',pPeak:'Peak +30%',pDelay:'Delay +4d',pHigh:'99% Service',
+    lblBudget:'Budget (₹)',lblCapacity:'Capacity',lblService:'Service Level',lblLead:'Lead Shift',lblDemand:'Demand Change',
+    kpiSpend:'Recommended Spend',kpiFill:'Forecast Fill Rate',kpiSaved:'Lost Profit Avoided',kpiRisk:'Inventory Risk Mix',
+    compTitle:'Optimized Plan vs Traditional Baseline',compSub:'Spend, units, fill rate & lost profit across forecast and 28-day actual backtest.',accuracyLink:'Accuracy →',
+    alertsTitle:'Priority Stockout Alerts',alertsSub:'Earliest projected runouts before replenishment arrives. Click to inspect.',allStockouts:'All stockouts →',
+    riskSpendTitle:'Portfolio Risk & Spend Allocation',riskSpendSub:'Interactive risk mix plus spend by supplier and category.',
+    solving:'Solving MILP…',ready:'Model Ready',invalid:'Invalid',errLbl:'Error',offline:'Offline',
+    rangeErr:'Keep inputs in range: Budget ≥ 0, Capacity ≥ 0, Service 50–99.9%, Lead −2 to +7d, Demand −50% to +100%.',
+    offlineErr:'Could not reach /api/optimize. Retry shortly.',
+    signedOut:'Signed out',signedIn:'Welcome back, '
+  },
+  hi:{
+    loginTitle:'NEXSTOCK AI में साइन इन करें',
+    loginSub:'सुरक्षित कार्यक्षेत्र। पूर्वानुमान और अनुकूलन डेटा देखने के लिए लॉग इन करें।',
+    username:'उपयोगकर्ता नाम',password:'पासवर्ड',signIn:'साइन इन करें',signingIn:'लॉग इन हो रहा है…',
+    demoHint:'डेमो: admin / nexstock2026',autofill:'स्वतः भरें',badCreds:'गलत उपयोगकर्ता नाम या पासवर्ड।',
+    navOverview:'सारांश',navForecasts:'पूर्वानुमान',navOrders:'ऑर्डर योजना',navScenarios:'परिदृश्य',navModel:'मॉडल और बैकटेस्ट',
+    exportCsv:'CSV निर्यात',saveScenario:'परिदृश्य सहेजें',
+    constraintsTitle:'अनुकूलन सीमाएँ',liveMilp:'लाइव MILP सॉल्वर',
+    pDefault:'डिफ़ॉल्ट',pTight:'सीमित बजट',pPeak:'पीक +30%',pDelay:'देरी +4 दिन',pHigh:'99% सेवा',
+    lblBudget:'बजट (₹)',lblCapacity:'क्षमता',lblService:'सेवा स्तर',lblLead:'लीड समय बदलाव',lblDemand:'मांग बदलाव',
+    kpiSpend:'अनुशंसित खर्च',kpiFill:'पूर्ति दर',kpiSaved:'बचा हुआ लाभ',kpiRisk:'इन्वेंटरी जोखिम',
+    compTitle:'अनुकूलित योजना बनाम पारंपरिक आधार',compSub:'पूर्वानुमान और 28-दिन बैकटेस्ट में खर्च, इकाइयाँ, पूर्ति दर और लाभ हानि।',accuracyLink:'सटीकता →',
+    alertsTitle:'प्राथमिकता स्टॉकआउट अलर्ट',alertsSub:'जल्द समाप्त होने वाले उत्पाद। देखने के लिए क्लिक करें।',allStockouts:'सभी स्टॉकआउट →',
+    riskSpendTitle:'जोखिम और खर्च वितरण',riskSpendSub:'आपूर्तिकर्ता और श्रेणी के अनुसार खर्च वितरण।',
+    solving:'गणना जारी…',ready:'मॉडल तैयार',invalid:'अमान्य',errLbl:'त्रुटि',offline:'ऑफ़लाइन',
+    rangeErr:'इनपुट सही सीमा में रखें: बजट ≥ 0, क्षमता ≥ 0, सेवा 50–99.9%, लीड −2 से +7 दिन, मांग −50% से +100%।',
+    offlineErr:'/api/optimize से संपर्क नहीं हो सका।',
+    signedOut:'लॉग आउट हो गया',signedIn:'स्वागत है, '
+  },
+  te:{
+    loginTitle:'NEXSTOCK AI లో సైన్ ఇన్ చేయండి',
+    loginSub:'రక్షిత వర్క్‌స్పేస్. అంచనాలు మరియు ఆప్టిమైజేషన్ డేటాను చూడటానికి లాగిన్ చేయండి.',
+    username:'వినియోగదారు పేరు',password:'పాస్‌వర్డ్',signIn:'సైన్ ఇన్',signingIn:'లాగిన్ అవుతోంది…',
+    demoHint:'డెమో: admin / nexstock2026',autofill:'ఆటోఫిల్',badCreds:'చెల్లని వినియోగదారు పేరు లేదా పాస్‌వర్డ్.',
+    navOverview:'సమీక్ష',navForecasts:'అంచనాలు',navOrders:'ఆర్డర్ ప్రణాళిక',navScenarios:'దృశ్యాలు',navModel:'మోడల్ & బ్యాక్‌టెస్ట్',
+    exportCsv:'CSV ఎగుమతి',saveScenario:'దృశ్యాన్ని సేవ్ చేయి',
+    constraintsTitle:'ఆప్టిమైజేషన్ పరిమితులు',liveMilp:'లైవ్ MILP సాల్వర్',
+    pDefault:'డిఫాల్ట్',pTight:'తక్కువ బడ్జెట్',pPeak:'పీక్ +30%',pDelay:'ఆలస్యం +4రో',pHigh:'99% సేవ',
+    lblBudget:'బడ్జెట్ (₹)',lblCapacity:'సామర్థ్యం',lblService:'సేవా స్థాయి',lblLead:'లీడ్ టైమ్ మార్పు',lblDemand:'డిమాండ్ మార్పు',
+    kpiSpend:'సిఫార్సు ఖర్చు',kpiFill:'ఫిల్ రేట్',kpiSaved:'రక్షించిన లాభం',kpiRisk:'ఇన్వెంటరీ రిస్క్',
+    compTitle:'ఆప్టిమైజ్డ్ ప్లాన్ vs సాంప్రదాయ బేస్‌లైన్',compSub:'అంచనా మరియు 28-రోజుల బ్యాక్‌టెస్ట్‌లో ఖర్చు, యూనిట్లు, ఫిల్ రేట్ మరియు నష్టపోయిన లాభం.',accuracyLink:'ఖచ్చితత్వం →',
+    alertsTitle:'ముఖ్య స్టాక్అవుట్ అలర్ట్‌లు',alertsSub:'ముందుగా అయిపోయే ఉత్పత్తులు. వివరాలకు క్లిక్ చేయండి.',allStockouts:'అన్నీ చూడండి →',
+    riskSpendTitle:'రిస్క్ & ఖర్చు కేటాయింపు',riskSpendSub:'సరఫరాదారు మరియు వర్గం వారీగా ఖర్చు విభజన.',
+    solving:'గణిస్తోంది…',ready:'మోడల్ సిద్ధం',invalid:'చెల్లదు',errLbl:'లోపం',offline:'ఆఫ్‌లైన్',
+    rangeErr:'విలువలను పరిమితిలో ఉంచండి: బడ్జెట్ ≥ 0, సామర్థ్యం ≥ 0, సేవ 50–99.9%.',
+    offlineErr:'/api/optimize ను చేరుకోలేకపోయాము.',
+    signedOut:'సైన్ అవుట్ అయింది',signedIn:'స్వాగతం, '
+  },
+  ta:{
+    loginTitle:'NEXSTOCK AI-ல் உள்நுழையவும்',
+    loginSub:'பாதுகாக்கப்பட்ட பணித்தளம். முன்னறிவிப்பு மற்றும் மேம்படுத்தல் தரவை அணுக உள்நுழையவும்.',
+    username:'பயனர்பெயர்',password:'கடவுச்சொல்',signIn:'உள்நுழைக',signingIn:'உள்நுழைகிறது…',
+    demoHint:'டெமோ: admin / nexstock2026',autofill:'தானாக நிரப்பு',badCreds:'தவறான பயனர்பெயர் அல்லது கடவுச்சொல்.',
+    navOverview:'கண்ணோட்டம்',navForecasts:'முன்னறிவிப்புகள்',navOrders:'ஆர்டர் திட்டம்',navScenarios:'சூழ்நிலைகள்',navModel:'மாதிரி & பேக்டெஸ்ட்',
+    exportCsv:'CSV ஏற்றுமதி',saveScenario:'சூழ்நிலையை சேமி',
+    constraintsTitle:'மேம்படுத்தல் கட்டுப்பாடுகள்',liveMilp:'நேரடி MILP தீர்வி',
+    pDefault:'இயல்பு',pTight:'குறைந்த பட்ஜெட்',pPeak:'உச்சம் +30%',pDelay:'தாமதம் +4நா',pHigh:'99% சேவை',
+    lblBudget:'பட்ஜெட் (₹)',lblCapacity:'கொள்ளளவு',lblService:'சேவை நிலை',lblLead:'லீட் நேர மாற்றம்',lblDemand:'தேவை மாற்றம்',
+    kpiSpend:'பரிந்துரைக்கப்பட்ட செலவு',kpiFill:'நிரப்பு விகிதம்',kpiSaved:'தவிர்க்கப்பட்ட இழப்பு',kpiRisk:'இருப்பு அபாயம்',
+    compTitle:'மேம்படுத்தப்பட்ட திட்டம் vs பாரம்பரியம்',compSub:'முன்னறிவிப்பு மற்றும் 28-நாள் பேக்டெஸ்டில் செலவு, அலகுகள், நிரப்பு விகிதம் மற்றும் இழப்பு.',accuracyLink:'துல்லியம் →',
+    alertsTitle:'முக்கிய இருப்பு தீர்வு எச்சரிக்கைகள்',alertsSub:'முதலில் தீரக்கூடிய பொருட்கள். விவரங்களுக்கு கிளிக் செய்க.',allStockouts:'அனைத்தையும் பார் →',
+    riskSpendTitle:'அபாயம் & செலவு ஒதுக்கீடு',riskSpendSub:'சப்ளையர் மற்றும் வகை வாரியான செலவுப் பகிர்வு.',
+    solving:'கணக்கிடுகிறது…',ready:'மாதிரி தயார்',invalid:'தவறானது',errLbl:'பிழை',offline:'ஆஃப்லைன்',
+    rangeErr:'மதிப்புகளை வரம்பில் வைக்கவும்: பட்ஜெட் ≥ 0, கொள்ளளவு ≥ 0, சேவை 50–99.9%.',
+    offlineErr:'/api/optimize அணுக முடியவில்லை.',
+    signedOut:'வெளியேறியது',signedIn:'வரவேற்கிறோம், '
+  }
+};
+let lang=localStorage.getItem('nexstock-lang')||'en';
+if(!I18N[lang])lang='en';
+const tr=k=>(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;
+function applyLang(){
+  document.documentElement.lang=lang;
+  $('langSel').value=lang;$('langAuth').value=lang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.dataset.i18n;
+    if(k==='demoHint'){el.innerHTML=esc(tr(k)).replace('admin','<b class="num">admin</b>').replace('nexstock2026','<b class="num">nexstock2026</b>');}
+    else el.textContent=tr(k);
+  });
+  VM.overview[1]=tr('navOverview');VM.forecasts[1]=tr('navForecasts');VM.orders[1]=tr('navOrders');VM.scenarios[1]=tr('navScenarios');VM.model[1]=tr('navModel');
+  $('pT').textContent=VM[vAct][1];
+  if(D){setSt('',tr('ready'));}
+}
+$('langSel').onchange=()=>{lang=$('langSel').value;localStorage.setItem('nexstock-lang',lang);applyLang()};
+$('langAuth').onchange=()=>{lang=$('langAuth').value;localStorage.setItem('nexstock-lang',lang);applyLang()};
+applyLang();
+
+// ---- Authentication ----
+const authTokKey='nexstock-tok';
+function apiFetch(url,opts={}){
+  const tok=sessionStorage.getItem(authTokKey);
+  const headers={...(opts.headers||{})};
+  if(tok)headers['Authorization']='Bearer '+tok;
+  return fetch(url,{credentials:'same-origin',...opts,headers});
+}
+function lockUI(){
+  $('appRoot').classList.add('locked');
+  $('authWrap').classList.remove('hide');
+  sessionStorage.removeItem(authTokKey);
+  D=null;
+}
+function unlockUI(user){
+  $('authWrap').classList.add('hide');
+  $('appRoot').classList.remove('locked');
+  $('sbUser').textContent=user+' · IGNITE 2026';
+  run();
+}
+$('pwEye').onclick=()=>{
+  const inp=$('lp');
+  inp.type=inp.type==='password'?'text':'password';
+};
+$('fillDemo').onclick=()=>{$('lu').value='admin';$('lp').value='nexstock2026'};
+$('loginForm').onsubmit=async e=>{
+  e.preventDefault();
+  const err=$('authErr'),btn=$('loginSubmit');
+  err.classList.remove('sh');btn.disabled=true;btn.textContent=tr('signingIn');
+  try{
+    const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({username:$('lu').value,password:$('lp').value})});
+    if(!r.ok){err.textContent=tr('badCreds');err.classList.add('sh');return}
+    const j=await r.json();
+    if(j.token)sessionStorage.setItem(authTokKey,j.token);
+    toast(tr('signedIn')+j.user);
+    unlockUI(j.user||'admin');
+  }catch{err.textContent=tr('offlineErr');err.classList.add('sh')}
+  finally{btn.disabled=false;btn.textContent=tr('signIn')}
+};
+$('outBtn').onclick=async()=>{
+  try{await apiFetch('/api/logout',{method:'POST'})}catch{}
+  lockUI();$('lp').value='';toast(tr('signedOut'));
+};
+(async()=>{
+  try{
+    const r=await apiFetch('/api/me');
+    if(r.ok){const j=await r.json();unlockUI(j.user||'admin');return}
+  }catch{}
+  lockUI();
+})();
+</script></body></html>
