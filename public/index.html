@@ -255,6 +255,8 @@ tr.opt-r td:first-child{box-shadow:inset 3px 0 0 var(--ac)}
 .af input:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-s);background:var(--sf)}
 .auth-err{display:none;background:var(--bad-s);color:var(--bad);border:1px solid rgba(251,113,133,.32);border-radius:8px;padding:8px 11px;font-size:12px;font-weight:600;margin-bottom:12px}
 .auth-err.sh{display:block}
+@keyframes authShake{0%,100%{transform:translateX(0)}15%,55%{transform:translateX(-9px)}35%,75%{transform:translateX(9px)}90%{transform:translateX(-4px)}}
+.auth-card.shake{animation:authShake .42s cubic-bezier(.36,.07,.19,.97);border-color:rgba(251,113,133,.55);box-shadow:0 0 0 3px rgba(251,113,133,.16),var(--sh-lg)}
 .auth-btn{width:100%;justify-content:center;padding:11px;font-size:13.5px;margin-top:4px}
 .auth-hint{margin-top:16px;padding:10px 12px;border-radius:9px;background:var(--sf2);border:1px solid var(--ln);font-size:11.5px;color:var(--ink2);display:flex;align-items:center;justify-content:space-between;gap:8px}
 .lang-sel{padding:5px 8px;font-size:11.5px;font-weight:600;border-radius:8px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);cursor:pointer}
@@ -282,7 +284,7 @@ button.b.dng:hover:not(:disabled){background:rgba(251,113,133,.22)}
 @media(max-width:600px){.fg2{grid-template-columns:1fr}}
 </style></head><body>
 <div class="auth-wrap" id="authWrap" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-  <div class="auth-card">
+  <div class="auth-card" id="authCard">
     <div class="auth-top">
       <div class="auth-brand">
         <div class="sb-logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#041814" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/><path d="M17 6h4v4"/></svg></div>
@@ -1150,20 +1152,52 @@ $('pwEye').onclick=()=>{
   const inp=$('lp');
   inp.type=inp.type==='password'?'text':'password';
 };
+let _audioCtx=null;
+function unlockAudio(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    if(!_audioCtx)_audioCtx=new AC();
+    if(_audioCtx.state==='suspended')_audioCtx.resume().catch(()=>{});
+  }catch{}
+}
+function authAlertFx(){
+  // 1. Visual shake on login card (desktop + mobile)
+  const card=$('authCard');
+  if(card){card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');setTimeout(()=>card.classList.remove('shake'),460)}
+  // 2. Haptic vibration (Android/supported mobile browsers)
+  try{if(navigator.vibrate)navigator.vibrate([80,50,120])}catch{}
+  // 3. Subtle error chime via Web Audio API (no external audio file needed)
+  try{
+    unlockAudio();
+    if(!_audioCtx)return;
+    const now=_audioCtx.currentTime;
+    [[220,0,0.11],[155,0.12,0.16]].forEach(([freq,delay,dur])=>{
+      const o=_audioCtx.createOscillator(),g=_audioCtx.createGain();
+      o.type='triangle';o.frequency.setValueAtTime(freq,now+delay);
+      g.gain.setValueAtTime(0.001,now+delay);
+      g.gain.exponentialRampToValueAtTime(0.14,now+delay+0.015);
+      g.gain.exponentialRampToValueAtTime(0.001,now+delay+dur);
+      o.connect(g);g.connect(_audioCtx.destination);
+      o.start(now+delay);o.stop(now+delay+dur+0.02);
+    });
+  }catch{}
+}
 $('loginForm').onsubmit=async e=>{
   e.preventDefault();
+  unlockAudio();
   const err=$('authErr'),ok=$('authOk'),btn=$('loginSubmit');
   err.classList.remove('sh');ok.classList.remove('sh');
   const email=$('lu').value.trim(),password=$('lp').value;
   if(authMode==='register'&&password!==$('lp2').value){
-    err.textContent=tr('pwMismatch');err.classList.add('sh');return;
+    err.textContent=tr('pwMismatch');err.classList.add('sh');authAlertFx();return;
   }
   btn.disabled=true;btn.textContent=authMode==='register'?tr('registering'):tr('signingIn');
   try{
     const endpoint=authMode==='register'?'/api/register':'/api/login';
     const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email,password})});
     const j=await r.json().catch(()=>({}));
-    if(!r.ok){err.textContent=j.detail||tr('badCreds');err.classList.add('sh');return}
+    if(!r.ok){err.textContent=j.detail||tr('badCreds');err.classList.add('sh');authAlertFx();return}
     if(authMode==='register'&&j.email_confirmation_required){
       ok.textContent=j.message||'Account created! Check your email to confirm before signing in.';
       ok.classList.add('sh');
@@ -1174,7 +1208,7 @@ $('loginForm').onsubmit=async e=>{
     if(j.access_token)sessionStorage.setItem(authTokKey,j.access_token);
     toast(tr('signedIn')+((j.user&&j.user.email)||email));
     unlockUI(j.user||{email});
-  }catch{err.textContent=tr('offlineErr');err.classList.add('sh')}
+  }catch{err.textContent=tr('offlineErr');err.classList.add('sh');authAlertFx()}
   finally{btn.disabled=false;btn.textContent=authMode==='register'?tr('register'):tr('signIn')}
 };
 $('outBtn').onclick=async()=>{
